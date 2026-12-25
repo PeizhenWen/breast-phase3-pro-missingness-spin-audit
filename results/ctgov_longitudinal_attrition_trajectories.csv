@@ -1,0 +1,61 @@
+nct,stage,visit_title,N_exp,n_exp,comp_exp_pct,N_ctrl,n_ctrl,comp_ctrl_pct,diff_comp_pp,abs_diff_comp_pp,is_open_label,is_metastatic,modality
+NCT03262935,Baseline/Early,Cycle 2,291,222,76.3,146,95,65.1,11.2,11.2,1,1,ADC
+NCT03262935,Mid-Treatment,Cycle 5,291,154,52.9,146,63,43.2,9.8,9.8,1,1,ADC
+NCT03262935,Late/EOT,Cycle 9,291,78,26.8,146,31,21.2,5.6,5.6,1,1,ADC
+NCT02437318,Baseline/Early,Week 8,169,142,84.0,172,140,81.4,2.6,2.6,0,1,Targeted_Pathway_SERD
+NCT02437318,Mid-Treatment,Week 48,169,69,40.8,172,51,29.7,11.2,11.2,0,1,Targeted_Pathway_SERD
+NCT02437318,Late/EOT,Week 96,169,35,20.7,172,25,14.5,6.2,6.2,0,1,Targeted_Pathway_SERD
+NCT01419197,Baseline/Early,"Cycle 2 (n=282,98)",404,282,69.8,198,98,49.5,20.3,20.3,1,1,ADC
+NCT01419197,Mid-Treatment,"Cycle 6 (n=195,42)",404,195,48.3,198,42,21.2,27.1,27.1,1,1,ADC
+NCT01419197,Late/EOT,"Cycle 9 (n=97,15)",404,97,24.0,198,15,7.6,16.4,16.4,1,1,ADC
+NCT01958021,Baseline/Early,Cycle 3 Day 1,334,285,85.3,334,285,85.3,0.0,0.0,0,1,CDK4/6i
+NCT01958021,Mid-Treatment,Cycle 11 Day 1,334,223,66.8,334,193,57.8,9.0,9.0,0,1,CDK4/6i
+NCT01958021,Late/EOT,Cycle 17 Day 1,334,108,32.3,334,80,24.0,8.4,8.4,0,1,CDK4/6i
+NCT02574455,Baseline/Early,Global Health Status/QoL: Baseline,267,247,92.5,262,217,82.8,9.7,9.7,1,1,ADC
+NCT02574455,Mid-Treatment,Global Health Status/QoL: Change From Baseline a,267,181,67.8,262,147,56.1,11.7,11.7,1,1,ADC
+NCT02574455,Late/EOT,Global Health Status/QoL: Change From Baseline a,267,181,67.8,262,147,56.1,11.7,11.7,1,1,ADC
+NCT05587296,Baseline/Early,Baseline,316,313,99.1,158,155,98.1,0.9,0.9,0,0,Surgery_RT_Supportive
+NCT05587296,Mid-Treatment,Change from Baseline week 12,316,289,91.5,158,146,92.4,-0.9,0.9,0,0,Surgery_RT_Supportive
+NCT05587296,Late/EOT,Change from Baseline week 12,316,289,91.5,158,146,92.4,-0.9,0.9,0,0,Surgery_RT_Supportive
+NCT02915744,Baseline/Early,QLQ-C30 Score at Baseline,92,79,85.9,86,63,73.3,12.6,12.6,1,1,Chemo_Endocrine_Other
+NCT02915744,Mid-Treatment,"QLQ-C30 Score at End of Treatment, approximately",92,44,47.8,86,35,40.7,7.1,7.1,1,1,Chemo_Endocrine_Other
+NCT02915744,Late/EOT,"QLQ-C30 Score at End of Treatment, approximately",92,44,47.8,86,35,40.7,7.1,7.1,1,1,Chemo_Endocrine_Other
+NCT01966471,Baseline/Early,Baseline: Global Health Status,928,878,94.6,918,863,94.0,0.6,0.6,1,0,ADC
+NCT01966471,Mid-Treatment,Change at Cycle 9: Global Health Status,928,787,84.8,918,784,85.4,-0.6,0.6,1,0,ADC
+NCT01966471,Late/EOT,Change at FU Month 12: Global Health Status,928,712,76.7,918,731,79.6,-2.9,2.9,1,0,ADC
+NCT03197935,Baseline/Early,GHS/QoL Cycle 2 Day 1,165,157,95.2,168,164,97.6,-2.5,2.5,0,0,ICI
+NCT03197935,Mid-Treatment,GHS/QoL Cycle 14 Day 1,165,116,70.3,168,119,70.8,-0.5,0.5,0,0,ICI
+NCT03197935,Late/EOT,GHS/QoL Survival Follow-Up Month 36,165,69,41.8,168,62,36.9,4.9,4.9,0,0,ICI
+NCT03337724,Baseline/Early,Day 1 Cycle 2,168,160,95.2,87,79,90.8,4.4,4.4,0,1,ICI
+NCT03337724,Mid-Treatment,Day 1 Cycle 6,168,77,45.8,87,48,55.2,-9.3,9.3,0,1,ICI
+NCT03337724,Late/EOT,Day 1 Cycle 10,168,35,20.8,87,21,24.1,-3.3,3.3,0,1,ICI
+NCT02422615,Baseline/Early,Cycle 3 Day 1 (Cycle= 28 days),484,361,74.6,242,169,69.8,4.8,4.8,0,1,CDK4/6i
+NCT02422615,Mid-Treatment,Cycle 13 Day 1 (Cycle= 28 days),484,240,49.6,242,105,43.4,6.2,6.2,0,1,CDK4/6i
+NCT02422615,Late/EOT,End of treatment (EOT),484,184,38.0,242,113,46.7,-8.7,8.7,0,1,CDK4/6i
+NCT01358877,Baseline/Early,Baseline,2400,2329,97.0,2404,2338,97.3,-0.2,0.2,0,0,HER2_Targeted
+NCT01358877,Mid-Treatment,Change at FU Month 18,2400,1906,79.4,2404,1918,79.8,-0.4,0.4,0,0,HER2_Targeted
+NCT01358877,Late/EOT,Change at FU Month 36,2400,1811,75.5,2404,1782,74.1,1.3,1.3,0,0,HER2_Targeted
+NCT01250379,Baseline/Early,"Week 8/9: Total FACT-B Score (n=108,120)",247,120,48.6,247,108,43.7,4.9,4.9,1,1,HER2_Targeted
+NCT01250379,Mid-Treatment,"Week 24/27: Total FACT-B (n=37,70)",247,70,28.3,247,37,15.0,13.4,13.4,1,1,HER2_Targeted
+NCT01250379,Late/EOT,"Second-Line PD: Total FACT-B (n=72,74)",247,74,30.0,247,72,29.1,0.8,0.8,1,1,HER2_Targeted
+NCT01772472,Baseline/Early,Baseline: Global Health Status,743,645,86.8,743,624,84.0,2.8,2.8,1,0,ADC
+NCT01772472,Mid-Treatment,Change at FU Month 6: Global Health Status,743,462,62.2,743,410,55.2,7.0,7.0,1,0,ADC
+NCT01772472,Late/EOT,Change at FU Month 12: Global Health Status,743,430,57.9,743,384,51.7,6.2,6.2,1,0,ADC
+NCT03498716,Baseline/Early,Baseline,1101,1087,98.7,1098,1081,98.5,0.3,0.3,1,0,ICI
+NCT03498716,Mid-Treatment,CFB: Follow-up Month 3,1101,871,79.1,1098,843,76.8,2.3,2.3,1,0,ICI
+NCT03498716,Late/EOT,CFB: Follow-up Month 30,1101,248,22.5,1098,222,20.2,2.3,2.3,1,0,ICI
+NCT01492101,Baseline/Early,Global health status/QoL: Week 8,429,337,78.6,423,311,73.5,5.0,5.0,1,1,Surgery_RT_Supportive
+NCT01492101,Mid-Treatment,Global health status/QoL: Week 16,429,181,42.2,423,159,37.6,4.6,4.6,1,1,Surgery_RT_Supportive
+NCT01492101,Late/EOT,Global health status/QoL: Week 24,429,116,27.0,423,90,21.3,5.8,5.8,1,1,Surgery_RT_Supportive
+NCT03726879,Baseline/Early,Baseline,226,223,98.7,228,224,98.2,0.4,0.4,0,0,ADC
+NCT03726879,Mid-Treatment,Adjuvant Week 19 D127,226,155,68.6,228,147,64.5,4.1,4.1,0,0,ADC
+NCT03726879,Late/EOT,Adjuvant Week 37 D253,226,91,40.3,228,94,41.2,-1.0,1.0,0,0,ADC
+NCT05415215,Baseline/Early,Baseline,231,223,96.5,116,115,99.1,-2.6,2.6,1,1,ADC
+NCT05415215,Mid-Treatment,Change at Cycle 6 Day 1,231,107,46.3,116,61,52.6,-6.3,6.3,1,1,ADC
+NCT05415215,Late/EOT,Change at Cycle 8 Day 1,231,95,41.1,116,52,44.8,-3.7,3.7,1,1,ADC
+NCT02340221,Baseline/Early,Global Health Status/ QoL: Baseline,340,311,91.5,176,160,90.9,0.6,0.6,0,1,HER2_Targeted
+NCT02340221,Mid-Treatment,Global Health Status/ QoL: Change at C5D1,340,207,60.9,176,76,43.2,17.7,17.7,0,1,HER2_Targeted
+NCT02340221,Late/EOT,Global Health Status/ QoL: Change at C7D1,340,145,42.6,176,58,33.0,9.7,9.7,0,1,HER2_Targeted
+NCT02278120,Baseline/Early,Cycle 3 Day 1,335,300,89.6,337,280,83.1,6.5,6.5,0,1,CDK4/6i
+NCT02278120,Mid-Treatment,Cycle 13 Day 1,335,213,63.6,337,166,49.3,14.3,14.3,0,1,CDK4/6i
+NCT02278120,Late/EOT,End of treatment,335,129,38.5,337,179,53.1,-14.6,14.6,0,1,CDK4/6i

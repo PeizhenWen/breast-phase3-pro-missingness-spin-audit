@@ -1,0 +1,19 @@
+spec_id,label,domain,k_elig,n_flipped,flip_pct,median_shift_mid
+S01,"Primary: Asymmetric MNAR (−1.0 vs −0.5 MID), Late/EOT",Primary,24,1,4.2,-0.262
+S02,"Mild Asymmetric MNAR (−0.5 vs −0.25 MID), Late/EOT",Shift Magnitude,24,1,4.2,-0.137
+S03,"Severe Asymmetric MNAR (−1.5 vs −0.75 MID), Late/EOT",Shift Magnitude,24,6,25.0,-0.386
+S04,Experimental-Only Toxicity MNAR (−0.5 vs 0 MID),Asymmetry Pattern,24,1,4.2,-0.278
+S05,Experimental-Only Toxicity MNAR (−1.0 vs 0 MID),Asymmetry Pattern,24,11,45.8,-0.531
+S06,Symmetric MNAR (−1.0 vs −1.0 MID; pure diff. attrition),Asymmetry Pattern,24,0,0.0,0.027
+S07,Symmetric Severe MNAR (−1.5 vs −1.5 MID),Asymmetry Pattern,24,0,0.0,0.058
+S08,"Strict MID Threshold (5-pt EORTC / 0.3 SD), Asymmetric",MID Threshold,24,1,4.2,-0.274
+S09,"Strict MID Threshold (5-pt EORTC), Exp-Only MNAR",MID Threshold,24,1,4.2,-0.557
+S10,"Intermediate Post-Baseline Timepoint (≥2 Visits), Asymmetric (−1.0/−0.5)",Timepoint,16,1,6.2,-0.124
+S11,"Intermediate Post-Baseline Timepoint (≥2 Visits), Exp-Only (−1.0/0)",Timepoint,16,6,37.5,-0.32
+S12,Open-Label Phase III RCTs Only (Asymmetric −1.0/−0.5),Blinding,11,1,9.1,0.009
+S13,Double-Blind Phase III RCTs Only (Asymmetric −1.0/−0.5),Blinding,13,0,0.0,-0.338
+S14,Metastatic/Advanced Trials Only (Asymmetric −1.0/−0.5),Setting,16,0,0.0,-0.276
+S15,Early/Supportive Trials Only (Asymmetric −1.0/−0.5),Setting,8,1,12.5,-0.258
+S16,EORTC QLQ-C30 / BR23 Trials Only (Asymmetric −1.0/−0.5),Instrument,18,1,5.6,-0.262
+S17,High-Attrition Trials (≥30% Missingness) Only,Attrition Cutoff,20,1,5.0,-0.33
+S18,Differential-Attrition Trials (|ΔComp| ≥ 10 pp) Only,Attrition Cutoff,4,0,0.0,0.117

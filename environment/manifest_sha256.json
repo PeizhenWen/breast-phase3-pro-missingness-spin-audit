@@ -1,0 +1,87 @@
+{
+  "total_files": 16,
+  "code_files": 5,
+  "results_files": 11,
+  "files": [
+    {
+      "path": "code/01_download_full_data.py",
+      "bytes": 26178,
+      "sha256": "190f0d68741c082929ccce9c5c8d75c05c5a01623ec6d76c003ad51c81e80d97"
+    },
+    {
+      "path": "code/02_analyze_b18.py",
+      "bytes": 162269,
+      "sha256": "e1172a7172d11a3b5ff9662024322a196b6e46983179e50de52df8e178347683"
+    },
+    {
+      "path": "code/02b_r_cross_verify.R",
+      "bytes": 10013,
+      "sha256": "778071b22784f038b6a2be5e1f371d7f152ec5bc938340d73217ab57ffa26f02"
+    },
+    {
+      "path": "code/04_make_figures.py",
+      "bytes": 49599,
+      "sha256": "08349d5c2128263716477d66a6f208dc81ab6a16c37631a9786f56a48f53cf07"
+    },
+    {
+      "path": "code/tnr_nogrid_mpl.py",
+      "bytes": 2109,
+      "sha256": "f793e6a81c4f96b9caf95abe894611d5ed47619a53161271663689e6f0b0cca2"
+    },
+    {
+      "path": "results/cox_pro_pub_lag_dataset.csv",
+      "bytes": 4180,
+      "sha256": "541d36dcda6dfd4f69c3b662f2840696f01b7faac86bd8afd1b62074ae7f8646"
+    },
+    {
+      "path": "results/ctgov_429_p3_pro_census.csv",
+      "bytes": 90744,
+      "sha256": "dde6421b47018f65f228c7e828b47b2ad5753b985ce94ea3fb3f3ddfe048ff10"
+    },
+    {
+      "path": "results/ctgov_completed_elig_dataset.csv",
+      "bytes": 42771,
+      "sha256": "3b3c5e059252fcb5885ae606b1201027d48f444ea4bf66d974d7b699eacea722"
+    },
+    {
+      "path": "results/ctgov_longitudinal_attrition_trajectories.csv",
+      "bytes": 6027,
+      "sha256": "a537b32f63f245d706f055f63da98fc45e3ebc840d794222039e7ddb2ae43a80"
+    },
+    {
+      "path": "results/ctgov_mnar_arm_audit.csv",
+      "bytes": 8243,
+      "sha256": "a3ad2e5e1f911e4b565984a2612adc40444242aefe93387689d65dc45b8993d2"
+    },
+    {
+      "path": "results/ctgov_mnar_tipping_point_trials.csv",
+      "bytes": 11848,
+      "sha256": "ff3b678efe0719bea22a0f1e3d56e5a29134d581cbbefba705589ad03404bde3"
+    },
+    {
+      "path": "results/esmo_fda_ema_concordance_63.csv",
+      "bytes": 18799,
+      "sha256": "54b20a749a9dcb2efb121b6dcfff517fab127143df300a055575e8f992c84363"
+    },
+    {
+      "path": "results/master_results.json",
+      "bytes": 32453,
+      "sha256": "a6765ff0040f4d76cb84751ca422ee6fab2df6651f1ff8fb06a23ff56d439d4b"
+    },
+    {
+      "path": "results/multiverse_18_mnar_specs.csv",
+      "bytes": 1701,
+      "sha256": "e7554f4f9aad7bf7de73ded23ac20be3ebbb21845fc86b9b7c8ea338150acdee"
+    },
+    {
+      "path": "results/pro_spin_verbatim_ledger.csv",
+      "bytes": 23191,
+      "sha256": "c1a3dae217b814ad1237e43da064d0f87a2fd65e048e8e9ab0dbf44c58db296a"
+    },
+    {
+      "path": "results/r_cross_verification.json",
+      "bytes": 1783,
+      "sha256": "493dee54761f6eae6af9847f4864eeb97ca94a6f06ba9024e98425e955f97c56"
+    }
+  ]
+}

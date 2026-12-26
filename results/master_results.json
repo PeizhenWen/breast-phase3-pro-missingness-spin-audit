@@ -1,6 +1,6 @@
 {
   "article_id": "Article_39_B18",
-  "generated_utc": "2026-12-25T16:50:33Z",
+  "generated_utc": "2026-12-26T04:42:45Z",
   "engine1_census_and_lag": {
     "all_p3_denominator": 981,
     "all_p3_randomized_n": 895,
@@ -486,6 +486,11 @@
     "median_late_comp_exp_pct": 40.7,
     "median_late_comp_ctrl_pct": 43.0,
     "median_late_miss_overall_pct": 57.3,
+    "total_itt_participants_24": 19918,
+    "total_late_completers_24": 10344,
+    "participant_weighted_late_miss_pct": 48.1,
+    "mid_distinct17_comp_exp_pct": 60.9,
+    "mid_distinct17_comp_ctrl_pct": 52.6,
     "n_diff_attrition_ge10pp": 4,
     "pct_diff_attrition_ge10pp": 16.7,
     "n_miss_ge30pct": 20,
@@ -547,8 +552,18 @@
       "asym50_15mid_pct": 25.0,
       "asym0_1mid_n": 11,
       "asym0_1mid_pct": 45.8,
+      "asym0_1mid_neg_at_obs_n": 9,
       "sym_1mid_n": 0,
       "sym_1mid_pct": 0.0,
+      "observed_means_only_21": {
+        "n": 21,
+        "asym50_1mid_n": 1,
+        "asym50_1mid_pct": 4.8,
+        "asym50_15mid_n": 6,
+        "asym50_15mid_pct": 28.6,
+        "asym0_1mid_n": 11,
+        "asym0_1mid_pct": 52.4
+      },
       "median_tipping_point_stat_mid": 1.89,
       "iqr_tipping_point_stat_mid": [
         1.34,
@@ -562,6 +577,10 @@
       "n_sae_excess_ge10pp": 8,
       "n_paradox_ge10pp_maint": 8,
       "pct_of_excess_sae_maintaining_pro": 100.0,
+      "n_sae_lt10pp": 16,
+      "n_sae_lt10pp_maint": 16,
+      "spearman_delta_sae_vs_obs_pro_rho": -0.364,
+      "spearman_delta_sae_vs_obs_pro_p": 0.081,
       "median_delta_sae_pp_all": 6.7
     },
     "attrition_mechanism_decomposition": {
@@ -744,6 +763,9 @@
       "S1_equiv_null_spin_pct": 44.2,
       "S2_subscale_tox_spin_n": 14,
       "S2_subscale_tox_spin_pct": 26.9,
+      "S1_only_n": 16,
+      "S2_only_n": 7,
+      "both_S1_S2_n": 7,
       "S3_attrition_omitted_n": 42,
       "S3_attrition_omitted_pct": 80.8,
       "S4_effect_mid_omitted_n": 5,
@@ -751,13 +773,17 @@
       "S5_mnar_omitted_n": 51,
       "S5_mnar_omitted_pct": 98.1,
       "Major_Spin_n": 30,
-      "Major_Spin_pct": 57.7
+      "Major_Spin_pct": 57.7,
+      "n_unique_ncts": 48
     },
     "pre_vs_post_2020_sisaqol": {
       "pre2020_n": 15,
       "post2020_n": 37,
       "pre2020_major_spin_pct": 60.0,
       "post2020_major_spin_pct": 56.8,
+      "post2021_strict_n": 31,
+      "post2021_strict_major_spin_n": 17,
+      "post2021_strict_major_spin_pct": 54.8,
       "pre2020_attrition_omitted_pct": 80.0,
       "post2020_attrition_omitted_pct": 81.1,
       "pre2020_mnar_omitted_pct": 93.3,
@@ -968,6 +994,46 @@
           }
         }
       }
+    },
+    "sensitivity_trial_clustered_and_dedup": {
+      "n_clusters": 48,
+      "clustered_terms": {
+        "is_industry": {
+          "aRR": 6.1209,
+          "ci_lo": 0.8824,
+          "ci_hi": 42.4561,
+          "p_value": 0.0667
+        },
+        "is_open_label": {
+          "aRR": 1.0728,
+          "ci_lo": 0.694,
+          "ci_hi": 1.6584,
+          "p_value": 0.7517
+        },
+        "is_metastatic": {
+          "aRR": 1.8235,
+          "ci_lo": 0.9236,
+          "ci_hi": 3.6,
+          "p_value": 0.0834
+        },
+        "post_sisaqol": {
+          "aRR": 1.2671,
+          "ci_lo": 0.791,
+          "ci_hi": 2.0297,
+          "p_value": 0.3248
+        }
+      },
+      "dedup_n": 48,
+      "dedup_major_spin_n": 27,
+      "dedup_major_spin_pct": 56.2,
+      "dedup_s1_n": 20,
+      "dedup_s1_pct": 41.7,
+      "dedup_post_sisaqol_aRR": 1.38,
+      "dedup_post_sisaqol_ci": [
+        0.86,
+        2.21
+      ],
+      "dedup_post_sisaqol_p": 0.18
     }
   },
   "engine4_regulatory_concordance": {
@@ -981,12 +1047,12 @@
       "Reviewed_Not_Qualified": 19,
       "Not_Prespecified": 14,
       "QoL_Pending_Data": 12,
-      "QoL_Credit_Plus1": 5
+      "QoL_Credit_Plus1": 4,
+      "Tox_Credit_With_QoL_Note": 1
     },
-    "esmo_qol_credit_n": 5,
-    "esmo_qol_credit_pct": 10.0,
+    "esmo_qol_credit_n": 4,
+    "esmo_qol_credit_pct": 8.0,
     "esmo_qol_credit_trials": [
-      "OlympiAD",
       "ASCENT",
       "MONALEESA-7",
       "PALOMA-3",
@@ -1141,19 +1207,19 @@
     "ema_epar_breast_medicines": 97,
     "ema_smpc_pdfs_audited": 26,
     "concordance": {
-      "primary_4way_fleiss_kappa_dual_evaluable": -0.0306,
+      "primary_4way_fleiss_kappa_dual_evaluable": -0.037,
       "primary_4way_n_dual_evaluable": 36,
       "primary_4way_fleiss_kappa_label": "Poor",
-      "dedup_nct_4way_fleiss_kappa_dual": -0.0221,
+      "dedup_nct_4way_fleiss_kappa_dual": -0.0286,
       "dedup_nct_4way_n_dual": 35,
-      "three_way_fleiss_kappa_ema_eval": 0.0614,
+      "three_way_fleiss_kappa_ema_eval": 0.048,
       "three_way_n_ema_eval": 41,
       "kappa_journal_vs_esmo": {
-        "kappa": 0.1606,
-        "agree_pct": 54.0,
+        "kappa": 0.1279,
+        "agree_pct": 52.0,
         "label": "Slight",
         "n": 50,
-        "n_disc": 23
+        "n_disc": 24
       },
       "kappa_journal_vs_ema51": {
         "kappa": 0.1929,
@@ -1163,11 +1229,11 @@
         "n_disc": 20
       },
       "kappa_esmo_vs_ema51": {
-        "kappa": 0.2227,
-        "agree_pct": 80.5,
+        "kappa": 0.2734,
+        "agree_pct": 82.9,
         "label": "Fair",
         "n": 41,
-        "n_disc": 8
+        "n_disc": 7
       },
       "kappa_journal_vs_fda14": {
         "kappa": 0.0,
@@ -1178,10 +1244,10 @@
       },
       "kappa_esmo_vs_fda14": {
         "kappa": 0.0,
-        "agree_pct": 88.6,
+        "agree_pct": 90.9,
         "label": "Slight",
         "n": 44,
-        "n_disc": 5
+        "n_disc": 4
       },
       "kappa_ema51_vs_fda14": {
         "kappa": 0.0,
@@ -1192,9 +1258,9 @@
       },
       "mcnemar_journal_vs_esmo": {
         "n": 50,
-        "n10": 23,
+        "n10": 24,
         "n01": 0,
-        "p_exact": 2.384186e-07
+        "p_exact": 1.192093e-07
       },
       "mcnemar_journal_vs_ema51": {
         "n": 41,
@@ -1213,6 +1279,53 @@
         "n10": 6,
         "n01": 0,
         "p_exact": 0.03125
+      },
+      "broad_5of50_sensitivity": {
+        "esmo_qol_credit_broad_n": 5,
+        "esmo_qol_credit_broad_pct": 10.0,
+        "dual_esmo_credit_broad_n": 5,
+        "dual_esmo_credit_broad_pct": 13.9,
+        "fleiss_kappa_4way_dual": -0.0306,
+        "fleiss_kappa_4way_dual_dedup": -0.0221,
+        "kappa_journal_vs_esmo": {
+          "kappa": 0.1606,
+          "agree_pct": 54.0,
+          "label": "Slight",
+          "n": 50,
+          "n_disc": 23
+        },
+        "kappa_esmo_vs_ema51": {
+          "kappa": 0.2227,
+          "agree_pct": 80.5,
+          "label": "Fair",
+          "n": 41,
+          "n_disc": 8
+        },
+        "mcnemar_journal_vs_esmo": {
+          "n": 50,
+          "n10": 23,
+          "n01": 0,
+          "p_exact": 2.384186e-07
+        }
+      },
+      "phase3_only_sensitivity": {
+        "noncur_p3_n": 45,
+        "noncur_p3_unique_ncts": 43,
+        "journal_claim_n": 26,
+        "esmo_explicit_qol_n": 4,
+        "dual_p3_n": 32,
+        "fleiss_kappa_4way_dual": -0.0413
+      },
+      "pending_2022_2026_subset": {
+        "noncur_2022_2026_n": 24,
+        "pending_n": 12,
+        "pending_pct": 50.0
+      },
+      "non_tox_downgraded_journal_claim_n": 23,
+      "non_tox_downgraded_n": 40,
+      "dual_raw_joint_counts": {
+        "all_four_negative_n": 10,
+        "ema_and_fda_both_zero_n": 30
       }
     },
     "dual_authorized_primary_cohort": {
@@ -1220,8 +1333,8 @@
       "n_unique_ncts": 35,
       "journal_claim_n": 26,
       "journal_claim_pct": 72.2,
-      "esmo_credit_n": 5,
-      "esmo_credit_pct": 13.9,
+      "esmo_credit_n": 4,
+      "esmo_credit_pct": 11.1,
       "ema_sub_n": 6,
       "ema_sub_pct": 16.7,
       "ema_sub_trials": [
@@ -1234,8 +1347,8 @@
       ],
       "fda_pro_n": 0,
       "fda_pro_pct": 0.0,
-      "fleiss_kappa_4way": -0.0306,
-      "fleiss_kappa_4way_dedup": -0.0221,
+      "fleiss_kappa_4way": -0.037,
+      "fleiss_kappa_4way_dedup": -0.0286,
       "mcnemar_ema51_vs_fda14": {
         "n": 36,
         "n10": 6,

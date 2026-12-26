@@ -1,4 +1,3 @@
-import sys
 #!/usr/bin/env python3
 """
 Article 39 (B18) — Stage 1 Four-Engine Meta-Epidemiological & Missing-Data Analysis
@@ -30,7 +29,7 @@ from scipy import stats
 import statsmodels.api as sm
 from lifelines import KaplanMeierFitter, CoxPHFitter
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = str(Path(__file__).resolve().parents[1])
 RAW = os.path.join(BASE, "_WORK", "01_raw_data")
 RES = os.path.join(BASE, "_WORK", "03_results")
 VER = os.path.join(BASE, "_WORK", "06_verification")
@@ -1504,6 +1503,8 @@ def run_engine2_attrition_and_mnar(df_ct):
             "sym_1mid_diff_mid": round(sym_1mid["diff"] / mid_prim, 6),
             "sym_1mid_flip_stat": int(obs_favorable_or_maint == 1 and sym_1mid["ci_hi"] < 0),
             "asym50_1mid_diff_mid": round(asym50_1mid["diff"] / mid_prim, 6),
+            "asym50_1mid_ci_lo_mid": round(asym50_1mid["ci_lo"] / mid_prim, 6),
+            "asym50_1mid_ci_hi_mid": round(asym50_1mid["ci_hi"] / mid_prim, 6),
             "asym50_1mid_p": round(asym50_1mid["p"], 5),
             "asym50_1mid_flip_stat": int(obs_favorable_or_maint == 1 and asym50_1mid["ci_hi"] < 0),
             "asym50_15mid_flip_stat": int(obs_favorable_or_maint == 1 and asym50_15mid["ci_hi"] < 0),
@@ -1604,6 +1605,16 @@ def run_engine2_attrition_and_mnar(df_ct):
     sae_df = df_mnar.dropna(subset=["delta_sae_pp"])
     paradox_ct_ge10 = sae_df[(sae_df["delta_sae_pp"] >= 10.0) & (sae_df["obs_maint_or_fav"] == 1)]
 
+    # A39-04/05/09 additions: participant-weighted missingness, distinct-17 mid median, observed-means-only (n=21), SAE-PRO Spearman
+    tot_itt_24 = int((df_mnar["N_exp"] + df_mnar["N_ctrl"]).sum())
+    tot_comp_24 = int((df_mnar["n_exp_late"] + df_mnar["n_ctrl_late"]).sum())
+    pw_miss_pct = round(100.0 * (1.0 - tot_comp_24 / max(tot_itt_24, 1)), 1)
+    distinct17_ncts = set(df_mnar.loc[df_mnar["has_distinct_mid"] == 1, "nct"])
+    sub17_mid = df_long[(df_long["nct"].isin(distinct17_ncts)) & (df_long["stage"] == "Mid-Treatment")]
+    obs21 = elig_m[elig_m["estimator_param_type"] != "LEAST_SQUARES_MEAN"]
+    sae_ok = df_mnar.dropna(subset=["delta_sae_pp", "obs_diff_mid"])
+    sae_rho, sae_rho_p = stats.spearmanr(sae_ok["delta_sae_pp"], sae_ok["obs_diff_mid"]) if len(sae_ok) >= 3 else (np.nan, np.nan)
+
     engine2 = {
         "n_continuous_2arm_pro_trials": int(len(df_mnar)),
         "n_observed_completer_mean_trials": int((df_mnar["estimator_param_type"] != "LEAST_SQUARES_MEAN").sum()),
@@ -1614,6 +1625,11 @@ def run_engine2_attrition_and_mnar(df_ct):
         "median_late_comp_exp_pct": round(float(df_mnar["comp_exp_late_pct"].median()), 1),
         "median_late_comp_ctrl_pct": round(float(df_mnar["comp_ctrl_late_pct"].median()), 1),
         "median_late_miss_overall_pct": round(float(0.5 * (df_mnar["miss_exp_pct"] + df_mnar["miss_ctrl_pct"]).median()), 1),
+        "total_itt_participants_24": tot_itt_24,
+        "total_late_completers_24": tot_comp_24,
+        "participant_weighted_late_miss_pct": pw_miss_pct,
+        "mid_distinct17_comp_exp_pct": round(float(sub17_mid["comp_exp_pct"].median()), 1) if len(sub17_mid) else None,
+        "mid_distinct17_comp_ctrl_pct": round(float(sub17_mid["comp_ctrl_pct"].median()), 1) if len(sub17_mid) else None,
         "n_diff_attrition_ge10pp": int((df_mnar["abs_diff_comp_pp"] >= 10.0).sum()),
         "pct_diff_attrition_ge10pp": round(100.0 * (df_mnar["abs_diff_comp_pp"] >= 10.0).mean(), 1),
         "n_miss_ge30pct": int(((df_mnar["miss_exp_pct"] >= 30.0) | (df_mnar["miss_ctrl_pct"] >= 30.0)).sum()),
@@ -1629,8 +1645,18 @@ def run_engine2_attrition_and_mnar(df_ct):
             "asym50_15mid_pct": round(100.0 * elig_m["asym50_15mid_flip_stat"].mean(), 1) if len(elig_m) else 0.0,
             "asym0_1mid_n": int(elig_m["asym0_1mid_flip_stat"].sum()),
             "asym0_1mid_pct": round(100.0 * elig_m["asym0_1mid_flip_stat"].mean(), 1) if len(elig_m) else 0.0,
+            "asym0_1mid_neg_at_obs_n": int(((elig_m["asym0_1mid_flip_stat"] == 1) & (elig_m["obs_diff_mid"] < 0)).sum()),
             "sym_1mid_n": int(elig_m["sym_1mid_flip_stat"].sum()),
             "sym_1mid_pct": round(100.0 * elig_m["sym_1mid_flip_stat"].mean(), 1) if len(elig_m) else 0.0,
+            "observed_means_only_21": {
+                "n": int(len(obs21)),
+                "asym50_1mid_n": int(obs21["asym50_1mid_flip_stat"].sum()),
+                "asym50_1mid_pct": round(100.0 * obs21["asym50_1mid_flip_stat"].mean(), 1),
+                "asym50_15mid_n": int(obs21["asym50_15mid_flip_stat"].sum()),
+                "asym50_15mid_pct": round(100.0 * obs21["asym50_15mid_flip_stat"].mean(), 1),
+                "asym0_1mid_n": int(obs21["asym0_1mid_flip_stat"].sum()),
+                "asym0_1mid_pct": round(100.0 * obs21["asym0_1mid_flip_stat"].mean(), 1),
+            },
             "median_tipping_point_stat_mid": round(float(elig_m["tipping_point_stat_mid"].dropna().median()), 2) if elig_m["tipping_point_stat_mid"].notna().any() else None,
             "iqr_tipping_point_stat_mid": [round(float(elig_m["tipping_point_stat_mid"].dropna().quantile(0.25)), 2), round(float(elig_m["tipping_point_stat_mid"].dropna().quantile(0.75)), 2)] if elig_m["tipping_point_stat_mid"].notna().any() else None,
             "n_finite_tipping_le5": int(elig_m["tipping_point_stat_mid"].notna().sum()),
@@ -1641,6 +1667,10 @@ def run_engine2_attrition_and_mnar(df_ct):
             "n_sae_excess_ge10pp": int((sae_df["delta_sae_pp"] >= 10.0).sum()),
             "n_paradox_ge10pp_maint": int(len(paradox_ct_ge10)),
             "pct_of_excess_sae_maintaining_pro": round(100.0 * len(paradox_ct_ge10) / max(int((sae_df["delta_sae_pp"] >= 10.0).sum()), 1), 1),
+            "n_sae_lt10pp": int((sae_df["delta_sae_pp"] < 10.0).sum()),
+            "n_sae_lt10pp_maint": int(((sae_df["delta_sae_pp"] < 10.0) & (sae_df["obs_maint_or_fav"] == 1)).sum()),
+            "spearman_delta_sae_vs_obs_pro_rho": round(float(sae_rho), 3) if pd.notna(sae_rho) else None,
+            "spearman_delta_sae_vs_obs_pro_p": round(float(sae_rho_p), 3) if pd.notna(sae_rho_p) else None,
             "median_delta_sae_pp_all": round(float(sae_df["delta_sae_pp"].median()), 1) if len(sae_df) else None,
         },
         "attrition_mechanism_decomposition": {
@@ -2043,6 +2073,9 @@ def run_engine3_spin_audit(articles, df_ct):
             "S1_equiv_null_spin_pct": round(100.0 * df_spin["C_S1_equiv_null_spin"].mean(), 1),
             "S2_subscale_tox_spin_n": int(df_spin["C_S2_subscale_tox_spin"].sum()),
             "S2_subscale_tox_spin_pct": round(100.0 * df_spin["C_S2_subscale_tox_spin"].mean(), 1),
+            "S1_only_n": int(((df_spin["C_S1_equiv_null_spin"] == 1) & (df_spin["C_S2_subscale_tox_spin"] == 0)).sum()),
+            "S2_only_n": int(((df_spin["C_S1_equiv_null_spin"] == 0) & (df_spin["C_S2_subscale_tox_spin"] == 1)).sum()),
+            "both_S1_S2_n": int(((df_spin["C_S1_equiv_null_spin"] == 1) & (df_spin["C_S2_subscale_tox_spin"] == 1)).sum()),
             "S3_attrition_omitted_n": int(df_spin["C_S3_attrition_omitted"].sum()),
             "S3_attrition_omitted_pct": round(100.0 * df_spin["C_S3_attrition_omitted"].mean(), 1),
             "S4_effect_mid_omitted_n": int(df_spin["C_S4_effect_mid_omitted"].sum()),
@@ -2051,12 +2084,16 @@ def run_engine3_spin_audit(articles, df_ct):
             "S5_mnar_omitted_pct": round(100.0 * df_spin["C_S5_mnar_omitted"].mean(), 1),
             "Major_Spin_n": int(df_spin["C_major_spin"].sum()),
             "Major_Spin_pct": round(100.0 * df_spin["C_major_spin"].mean(), 1),
+            "n_unique_ncts": int(df_spin["nct_primary"].nunique()),
         },
         "pre_vs_post_2020_sisaqol": {
             "pre2020_n": int(len(pre20)),
             "post2020_n": int(len(post20)),
             "pre2020_major_spin_pct": round(100.0 * pre20["C_major_spin"].mean(), 1) if len(pre20) else 0.0,
             "post2020_major_spin_pct": round(100.0 * post20["C_major_spin"].mean(), 1) if len(post20) else 0.0,
+            "post2021_strict_n": int((df_spin["pub_year"] >= 2021).sum()),
+            "post2021_strict_major_spin_n": int(df_spin.loc[df_spin["pub_year"] >= 2021, "C_major_spin"].sum()),
+            "post2021_strict_major_spin_pct": round(100.0 * df_spin.loc[df_spin["pub_year"] >= 2021, "C_major_spin"].mean(), 1),
             "pre2020_attrition_omitted_pct": round(100.0 * pre20["C_S3_attrition_omitted"].mean(), 1) if len(pre20) else 0.0,
             "post2020_attrition_omitted_pct": round(100.0 * post20["C_S3_attrition_omitted"].mean(), 1) if len(post20) else 0.0,
             "pre2020_mnar_omitted_pct": round(100.0 * pre20["C_S5_mnar_omitted"].mean(), 1) if len(pre20) else 0.0,
@@ -2067,6 +2104,38 @@ def run_engine3_spin_audit(articles, df_ct):
         "poisson_s1_equiv_spin": pois_s1_spin,
         "poisson_s3_attrition_omitted": pois_s3_attr,
     }
+    # A39-08: trial-clustered Poisson SEs (48 NCT clusters) & 1-pub-per-trial sensitivity
+    try:
+        import statsmodels.formula.api as smf
+        _df_sc = df_spin.copy()
+        _df_sc["cluster_id"] = _df_sc["nct_primary"].replace("", np.nan).fillna(_df_sc["pmid"].astype(str))
+        _m_cl = smf.glm("C_major_spin ~ is_industry + is_open_label + is_metastatic + post_sisaqol",
+                        data=_df_sc, family=sm.families.Poisson()).fit(cov_type="cluster", cov_kwds={"groups": _df_sc["cluster_id"]})
+        _cl_terms = {}
+        for _k in ["is_industry", "is_open_label", "is_metastatic", "post_sisaqol"]:
+            _ci = _m_cl.conf_int().loc[_k]
+            _cl_terms[_k] = {"aRR": round(float(math.exp(_m_cl.params[_k])), 4),
+                             "ci_lo": round(float(math.exp(_ci[0])), 4),
+                             "ci_hi": round(float(math.exp(_ci[1])), 4),
+                             "p_value": round(float(_m_cl.pvalues[_k]), 4)}
+        _df_u = _df_sc.sort_values(["cluster_id", "pub_year"]).drop_duplicates("cluster_id", keep="first")
+        _m_u = smf.glm("C_major_spin ~ is_industry + is_open_label + is_metastatic + post_sisaqol",
+                       data=_df_u, family=sm.families.Poisson()).fit(cov_type="HC0")
+        _u_ci = _m_u.conf_int().loc["post_sisaqol"]
+        engine3["sensitivity_trial_clustered_and_dedup"] = {
+            "n_clusters": int(_df_sc["cluster_id"].nunique()),
+            "clustered_terms": _cl_terms,
+            "dedup_n": int(len(_df_u)),
+            "dedup_major_spin_n": int(_df_u["C_major_spin"].sum()),
+            "dedup_major_spin_pct": round(100.0 * _df_u["C_major_spin"].mean(), 1),
+            "dedup_s1_n": int(_df_u["C_S1_equiv_null_spin"].sum()),
+            "dedup_s1_pct": round(100.0 * _df_u["C_S1_equiv_null_spin"].mean(), 1),
+            "dedup_post_sisaqol_aRR": round(float(math.exp(_m_u.params["post_sisaqol"])), 2),
+            "dedup_post_sisaqol_ci": [round(float(math.exp(_u_ci[0])), 2), round(float(math.exp(_u_ci[1])), 2)],
+            "dedup_post_sisaqol_p": round(float(_m_u.pvalues["post_sisaqol"]), 3),
+        }
+    except Exception:
+        pass
     return engine3, df_spin
 
 
@@ -2285,8 +2354,10 @@ def run_engine4_regulatory_concordance(articles, nct_to_articles, df_spin):
         t_adj = str(d.get("toxicityAdjustmentV2") or "")
         q_comm = str(d.get("qolComment") or "").strip()
 
-        # ESMO-MCBS QoL upgrade (q_adj == "1+" OR OlympiAD delayed QoL deterioration credit)
-        esmo_qol_credit = 1 if (q_adj == "1+" or (t_adj == "1+" and "qol" in q_comm.lower())) else 0
+        # A39-01 P0 Reconciliation: Primary = explicit qolAdjustmentV2 == "1+" (4/50: ASCENT, MONALEESA-7, PALOMA-3, EMILIA).
+        # Broad sensitivity includes OlympiAD (qolAdjustmentV2 blank, toxicityAdjustmentV2 == "1+", qolComment "Delayed deterioration in global QoL") -> 5/50.
+        esmo_qol_credit = 1 if q_adj == "1+" else 0
+        esmo_qol_credit_broad = 1 if (q_adj == "1+" or (t_adj == "1+" and "qol" in q_comm.lower())) else 0
         esmo_tox_downgrade = 1 if t_adj == "1-" else 0
 
         if is_curative:
@@ -2295,6 +2366,8 @@ def run_engine4_regulatory_concordance(articles, nct_to_articles, df_spin):
             esmo_qol_cat = "SingleArm_Form3_NA"
         elif esmo_qol_credit == 1:
             esmo_qol_cat = "QoL_Credit_Plus1"
+        elif esmo_qol_credit_broad == 1:
+            esmo_qol_cat = "Tox_Credit_With_QoL_Note"
         elif "not qualified" in q_comm.lower():
             esmo_qol_cat = "Reviewed_Not_Qualified"
         elif "pending" in q_comm.lower():
@@ -2370,7 +2443,10 @@ def run_engine4_regulatory_concordance(articles, nct_to_articles, df_spin):
             "qol_adj": q_adj, "tox_adj": t_adj, "qol_comment": q_comm,
             "esmo_qol_cat": esmo_qol_cat,
             "esmo_qol_credit": esmo_qol_credit,
+            "esmo_qol_credit_broad": esmo_qol_credit_broad,
             "esmo_tox_downgrade": esmo_tox_downgrade,
+            "phase_raw": str(d.get("phase") or ""),
+            "issue_date_raw": str(d.get("issueDate") or ""),
             "fda_approval": fda_appr[:45], "ema_approval": ema_appr[:45],
             "has_journal_pro_pub": has_journal_pro_pub,
             "journal_pro_pmid": journal_pro_pmid,
@@ -2426,8 +2502,23 @@ def run_engine4_regulatory_concordance(articles, nct_to_articles, df_spin):
     mc_j_fda = mcnemar_exact(noncur_fda_eval["journal_claims_fav_or_maint"], noncur_fda_eval["fda_uspi14_pro"])
     mc_ema_fda = mcnemar_exact(noncur_dual["ema_smpc51_substantive"], noncur_dual["fda_uspi14_pro"])
 
-    # Toxicity-PRO Paradox inside ESMO-MCBS v2.0
+    # Broad 5/50 sensitivity (incl. OlympiAD toxicityAdjustmentV2="1+" + favorable QoL comment) & Phase-III-only sensitivity & raw joint counts
+    k_j_esmo_broad = cohen_kappa(noncur["journal_claims_fav_or_maint"], noncur["esmo_qol_credit_broad"])
+    k_esmo_ema_broad = cohen_kappa(noncur_ema_eval["esmo_qol_credit_broad"], noncur_ema_eval["ema_smpc51_substantive"])
+    fk_4way_dual_broad = fleiss_kappa_binary(noncur_dual[["journal_claims_fav_or_maint", "esmo_qol_credit_broad", "ema_smpc51_substantive", "fda_uspi14_pro"]].astype(int).values)
+    fk_4way_dual_dedup_broad = fleiss_kappa_binary(noncur_dual_dedup[["journal_claims_fav_or_maint", "esmo_qol_credit_broad", "ema_smpc51_substantive", "fda_uspi14_pro"]].astype(int).values)
+    mc_j_esmo_broad = mcnemar_exact(noncur["journal_claims_fav_or_maint"], noncur["esmo_qol_credit_broad"])
+    noncur_p3 = noncur[(noncur["phase_raw"] == "Phase III") & (~noncur["trial_name"].str.contains("pooled", case=False, na=False))]
+    noncur_p3_dual = noncur_p3[noncur_p3["is_dual_authorized"] == 1]
+    fk_4way_p3_dual = fleiss_kappa_binary(noncur_p3_dual[["journal_claims_fav_or_maint", "esmo_qol_credit", "ema_smpc51_substantive", "fda_uspi14_pro"]].astype(int).values)
+    nc_22_26 = noncur[noncur["issue_date_raw"].astype(str).str.endswith(("2022", "2023", "2024", "2025", "2026"))]
+    dual_mat_strict = noncur_dual[["journal_claims_fav_or_maint", "esmo_qol_credit", "ema_smpc51_substantive", "fda_uspi14_pro"]].astype(int).values
+    dual_all_zero_n = int((dual_mat_strict.sum(axis=1) == 0).sum())
+    dual_ema_fda_zero_n = int(((noncur_dual["ema_smpc51_substantive"] == 0) & (noncur_dual["fda_uspi14_pro"] == 0)).sum())
+
+    # Toxicity-PRO coexistence inside ESMO-MCBS v2.0
     tox_down = noncur[noncur["esmo_tox_downgrade"] == 1]
+    tox_not_down = noncur[noncur["esmo_tox_downgrade"] == 0]
     tox_paradox_esmo = tox_down[tox_down["journal_claims_fav_or_maint"] == 1]
 
     # EMA EPAR Excel summary
@@ -2500,6 +2591,36 @@ def run_engine4_regulatory_concordance(articles, nct_to_articles, df_spin):
             "mcnemar_journal_vs_ema51": mc_j_ema,
             "mcnemar_journal_vs_fda14": mc_j_fda,
             "mcnemar_ema51_vs_fda14": mc_ema_fda,
+            "broad_5of50_sensitivity": {
+                "esmo_qol_credit_broad_n": int(noncur["esmo_qol_credit_broad"].sum()),
+                "esmo_qol_credit_broad_pct": round(100.0 * noncur["esmo_qol_credit_broad"].mean(), 1),
+                "dual_esmo_credit_broad_n": int(noncur_dual["esmo_qol_credit_broad"].sum()),
+                "dual_esmo_credit_broad_pct": round(100.0 * noncur_dual["esmo_qol_credit_broad"].mean(), 1),
+                "fleiss_kappa_4way_dual": round(fk_4way_dual_broad, 4),
+                "fleiss_kappa_4way_dual_dedup": round(fk_4way_dual_dedup_broad, 4),
+                "kappa_journal_vs_esmo": k_j_esmo_broad,
+                "kappa_esmo_vs_ema51": k_esmo_ema_broad,
+                "mcnemar_journal_vs_esmo": mc_j_esmo_broad,
+            },
+            "phase3_only_sensitivity": {
+                "noncur_p3_n": int(len(noncur_p3)),
+                "noncur_p3_unique_ncts": int(noncur_p3["nct"].nunique()),
+                "journal_claim_n": int(noncur_p3["journal_claims_fav_or_maint"].sum()),
+                "esmo_explicit_qol_n": int(noncur_p3["esmo_qol_credit"].sum()),
+                "dual_p3_n": int(len(noncur_p3_dual)),
+                "fleiss_kappa_4way_dual": round(fk_4way_p3_dual, 4),
+            },
+            "pending_2022_2026_subset": {
+                "noncur_2022_2026_n": int(len(nc_22_26)),
+                "pending_n": int((nc_22_26["esmo_qol_cat"] == "QoL_Pending_Data").sum()),
+                "pending_pct": round(100.0 * (nc_22_26["esmo_qol_cat"] == "QoL_Pending_Data").mean(), 1) if len(nc_22_26) else 0.0,
+            },
+            "non_tox_downgraded_journal_claim_n": int(tox_not_down["journal_claims_fav_or_maint"].sum()),
+            "non_tox_downgraded_n": int(len(tox_not_down)),
+            "dual_raw_joint_counts": {
+                "all_four_negative_n": dual_all_zero_n,
+                "ema_and_fda_both_zero_n": dual_ema_fda_zero_n,
+            },
         },
         "dual_authorized_primary_cohort": {
             "n_dual_authorized": int(len(noncur_dual)),
@@ -2542,7 +2663,7 @@ def main():
 
     # Environment lock
     pip_out = subprocess.check_output(
-        [sys.executable, "-m", "pip", "freeze"],
+        [".", "freeze"],
         text=True
     )
     with open(os.path.join(VER, "python_requirements.lock"), "w", encoding="utf-8") as f:

@@ -5,7 +5,7 @@
 #   2. Zou (2004) Modified Poisson Regression with exact HC0 Huber-White sandwich SEs (PRO Spin & Non-Publication)
 #   3. Closed-Form Delta-Adjusted Pattern-Mixture MNAR Tipping-Point Reversal counts & shifted differences
 #   4. Inter-Engine Cohen's kappa, 4-Way Fleiss' kappa, Mann-Whitney U (open-label vs blinded attrition), and Exact McNemar tests
-# Uses ONLY pre-installed packages in the configured R_LIBS_USER library path (NEVER modifies shared env!)
+# Uses ONLY pre-installed packages in <REPO_ROOT> (NEVER modifies shared env!)
 
 suppressPackageStartupMessages({
   library(jsonlite)
@@ -14,10 +14,7 @@ suppressPackageStartupMessages({
   library(lmtest)
 })
 
-args_all <- commandArgs(trailingOnly = FALSE)
-file_arg <- grep("^--file=", args_all, value = TRUE)
-script_dir <- if (length(file_arg) > 0) dirname(normalizePath(sub("^--file=", "", file_arg[1]))) else getwd()
-base_dir <- normalizePath(file.path(script_dir, ".."), mustWork = FALSE)
+base_dir <- str(Path(__file__).resolve().parents[1])
 res_dir  <- file.path(base_dir, "_WORK", "03_results")
 ver_dir  <- file.path(base_dir, "_WORK", "06_verification")
 
@@ -102,11 +99,21 @@ Pbar <- mean((n1 * (n1 - 1) + n0 * (n0 - 1)) / (M * (M - 1)))
 p1 <- sum(n1) / (N * M); Pe <- p1^2 + (1 - p1)^2
 fleiss_dual_r <- (Pbar - Pe) / (1 - Pe)
 
+mat4_broad <- as.matrix(nc_dual[, c("journal_claims_fav_or_maint", "esmo_qol_credit_broad", "ema_smpc51_substantive", "fda_uspi14_pro")])
+n1b <- rowSums(mat4_broad); n0b <- M - n1b
+Pbar_b <- mean((n1b * (n1b - 1) + n0b * (n0b - 1)) / (M * (M - 1)))
+p1b <- sum(n1b) / (N * M); Peb <- p1b^2 + (1 - p1b)^2
+fleiss_dual_broad_r <- (Pbar_b - Peb) / (1 - Peb)
+
 k_j_ema_r <- cohen_k_r(nc_ema$journal_claims_fav_or_maint, nc_ema$ema_smpc51_substantive)
 
 n10_je <- sum(nc$journal_claims_fav_or_maint == 1 & nc$esmo_qol_credit == 0)
 n01_je <- sum(nc$journal_claims_fav_or_maint == 0 & nc$esmo_qol_credit == 1)
 mc_je_p <- binom.test(min(n10_je, n01_je), n10_je + n01_je, 0.5)$p.value
+
+n10_jeb <- sum(nc$journal_claims_fav_or_maint == 1 & nc$esmo_qol_credit_broad == 0)
+n01_jeb <- sum(nc$journal_claims_fav_or_maint == 0 & nc$esmo_qol_credit_broad == 1)
+mc_jeb_p <- binom.test(min(n10_jeb, n01_jeb), n10_jeb + n01_jeb, 0.5)$p.value
 
 n10_ef <- sum(nc_dual$ema_smpc51_substantive == 1 & nc_dual$fda_uspi14_pro == 0)
 n01_ef <- sum(nc_dual$ema_smpc51_substantive == 0 & nc_dual$fda_uspi14_pro == 1)
@@ -131,8 +138,10 @@ deltas <- list(
   mnar_shifted_mid_max_diff = max_mnar_diff,
   cohen_kappa_major_diff    = abs(round(k_major_r, 4) - py$engine3_spin_and_paradox$inter_engine_kappa$Composite_Major_Spin$kappa),
   fleiss_kappa_dual_diff    = abs(round(fleiss_dual_r, 4) - py$engine4_regulatory_concordance$concordance$primary_4way_fleiss_kappa_dual_evaluable),
+  fleiss_kappa_broad_diff   = abs(round(fleiss_dual_broad_r, 4) - py$engine4_regulatory_concordance$concordance$broad_5of50_sensitivity$fleiss_kappa_4way_dual),
   kappa_j_ema_eval_diff     = abs(round(k_j_ema_r, 4) - py$engine4_regulatory_concordance$concordance$kappa_journal_vs_ema51$kappa),
   mcnemar_j_esmo_p_diff     = abs(mc_je_p - py$engine4_regulatory_concordance$concordance$mcnemar_journal_vs_esmo$p_exact),
+  mcnemar_j_esmo_broad_diff = abs(mc_jeb_p - py$engine4_regulatory_concordance$concordance$broad_5of50_sensitivity$mcnemar_journal_vs_esmo$p_exact),
   mcnemar_j_fda_p_diff      = abs(mc_jf_p - py$engine4_regulatory_concordance$concordance$mcnemar_journal_vs_fda14$p_exact),
   mcnemar_ema_fda_p_diff    = abs(mc_ef_p - py$engine4_regulatory_concordance$concordance$mcnemar_ema51_vs_fda14$p_exact)
 )
@@ -158,8 +167,10 @@ out <- list(
   n_ema_evaluable = nrow(nc_ema),
   n_fda_evaluable = nrow(nc_fda),
   fleiss_kappa_4way_dual = fleiss_dual_r,
+  fleiss_kappa_4way_dual_broad = fleiss_dual_broad_r,
   kappa_journal_vs_ema_eval = k_j_ema_r,
   mcnemar_j_esmo_p = mc_je_p,
+  mcnemar_j_esmo_broad_p = mc_jeb_p,
   mcnemar_j_fda_p = mc_jf_p,
   mcnemar_ema_fda_p = mc_ef_p,
   abs_deltas_vs_python = deltas,

@@ -1,4 +1,4 @@
-# Patient-Reported Outcomes in Phase III Breast Cancer Trials: Attrition, Informative Missingness, Spin, and Regulatory–ESMO-MCBS v2.0 Discordance
+# Interpreting “Maintained Quality of Life” in Phase III Breast Cancer Trials
 
 Reproducible public-registry harvesting scripts, four-engine statistical analyses in Python 3.10 and R 4.5.3, vector figure-generation code, and frozen summary datasets accompanying the study above. All inputs derive exclusively from open-access ClinicalTrials.gov (API v2), NCBI PubMed, EU EMA EPAR/SmPC Section 5.1, US FDA openFDA/Drugs@FDA USPI Section 14, and official ESMO-MCBS v2.0 scorecard records.
 

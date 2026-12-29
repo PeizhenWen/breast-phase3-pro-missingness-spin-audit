@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Article 39 (B18) — Stage 2 Publication-Grade Vector Figures (7 Figures: Figure_1..5 + Figure_S1..S2)
+Phase III Breast Cancer PRO Audit — Stage 2 Publication-Grade Vector Figures (7 Figures: Figure_1..5 + Figure_S1..S2)
 Strict Compliance:
   - Exact 170.0 mm width (6.6929 inches) for EVERY figure
   - Native editable vector PDF (pdf.fonttype = 42, ps.fonttype = 42)
@@ -27,9 +27,9 @@ from matplotlib.ticker import NullFormatter
 from lifelines import KaplanMeierFitter
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = os.path.join(BASE, "_WORK", "03_results")
-FIG_DIR = os.path.join(BASE, "_WORK", "04_figures")
-PREV_DIR = os.path.join(BASE, "_WORK", "04_figures", "previews")
+RES = os.path.join(BASE, "results")
+FIG_DIR = os.path.join(BASE, "figures")
+PREV_DIR = os.path.join(BASE, "figures", "previews")
 SUB_FIG = os.path.join(BASE, "figures")
 for d in (FIG_DIR, PREV_DIR, SUB_FIG):
     os.makedirs(d, exist_ok=True)
@@ -121,7 +121,7 @@ def make_figure_1():
     e1 = M["engine1_census_and_lag"]
     eras = e1["era_breakdown_429"]
     era_inc = e1["pro_incorporation_by_era"]
-    era_lbls = ["2010–2014\n(Pre-CONSORT)", "2015–2019\n(Transition)", "2020–2026\n(Post-SISAQOL)"]
+    era_lbls = ["2010–2014", "2015–2019", "2020–2026"]
     x = np.arange(3)
 
     # Panel A: PRO Incorporation & Instrument Uptake Across Eras (1-decimal exact match to Table S1; explicit denominators)
@@ -161,16 +161,20 @@ def make_figure_1():
     km_pro_aca = KaplanMeierFitter().fit(elig[elig["is_industry"] == 0]["t_pro_pcd_mo"], elig[elig["is_industry"] == 0]["e_pro_pcd"])
 
     pl1 = e1["publication_lag"]
-    axB.step(t_grid, 100 * (1 - km_pub.predict(t_grid)), where="post", color=PAL["navy"], lw=1.55, label=f"Primary efficacy pub ({pl1['km_pcd_to_primary_pub']['pct_observed']:.1f}%)")
-    axB.step(t_grid, 100 * (1 - km_res.predict(t_grid)), where="post", color=PAL["teal"], lw=1.40, ls="--", label=f"CT.gov results posted ({pl1['km_pcd_to_ctgov_results']['pct_observed']:.1f}%)")
-    axB.step(t_grid, 100 * (1 - km_pro_ind.predict(t_grid)), where="post", color=PAL["vermilion"], lw=1.45, label="Dedicated PRO: Industry")
-    axB.step(t_grid, 100 * (1 - km_pro_aca.predict(t_grid)), where="post", color=PAL["orange"], lw=1.35, ls=":", label="Dedicated PRO: Academic")
+    km60_pub = pl1["km_pcd_to_primary_pub"]["cuminc_12_24_36_60m"][-1]
+    km60_res = pl1["km_pcd_to_ctgov_results"]["cuminc_12_24_36_60m"][-1]
+    km60_ind = pl1["km_pro_by_sponsor"]["Industry"]["cuminc_12_24_36_60m"][-1]
+    km60_aca = pl1["km_pro_by_sponsor"]["Academic/Non-Industry"]["cuminc_12_24_36_60m"][-1]
+    axB.step(t_grid, 100 * (1 - km_pub.predict(t_grid)), where="post", color=PAL["navy"], lw=1.55, label=f"Primary efficacy pub (60-mo KM: {km60_pub:.1f}%)")
+    axB.step(t_grid, 100 * (1 - km_res.predict(t_grid)), where="post", color=PAL["teal"], lw=1.40, ls="--", label=f"CT.gov results posted (60-mo KM: {km60_res:.1f}%)")
+    axB.step(t_grid, 100 * (1 - km_pro_ind.predict(t_grid)), where="post", color=PAL["vermilion"], lw=1.45, label=f"Dedicated PRO: Industry ({km60_ind:.1f}%)")
+    axB.step(t_grid, 100 * (1 - km_pro_aca.predict(t_grid)), where="post", color=PAL["orange"], lw=1.35, ls=":", label=f"Dedicated PRO: Academic ({km60_aca:.1f}%)")
 
     axB.set_xlim(0, 60)
     axB.set_ylim(0, 100)
     axB.set_xlabel("Months From Primary Completion Date")
     axB.set_ylabel("Cumulative Incidence (%)")
-    axB.set_title(f"Publication & Results Lag (n = {pl1['n_pcd_eligible_pre2025']})")
+    axB.set_title(f"Pre-2025 ACTUAL-PCD Lag (n = {pl1['n_pcd_eligible_pre2025']})")
     axB.legend(loc="upper left", fontsize=6.1, handlelength=1.4)
     panel_tag(axB, "B", x=-0.16, y=1.05)
 
@@ -191,7 +195,7 @@ def make_figure_1():
     axC.set_xticklabels(["0", "12", "24", "36", "48", "60", "72"])
     axC.set_xlabel(f"Lag From Primary Efficacy Pub (Months; Max {max_lag:.1f} mo)")
     axC.set_ylabel("Number of Phase III RCTs")
-    axC.set_title(f"Primary-to-PRO Lag (n = {len(lags)} pairs)")
+    axC.set_title(f"Primary-to-PRO Lag ({len(lags)}/123 Efficacy Pubs)")
     panel_tag(axC, "C", x=-0.18, y=1.06)
 
     # Panel D: Cox PH Predictors of Dedicated PRO Publication (right-aligned HR column -> 0 line cuts!)
@@ -263,12 +267,12 @@ def make_figure_2():
     axA.set_xticklabels(["Baseline /\nEarly", "Mid-\nTreatment", "Late /\nOn-Tx"], fontsize=6.5)
     axA.set_ylim(0, 108)
     axA.set_yticks([0, 20, 40, 60, 80, 100])
-    axA.set_ylabel("ITT Questionnaire Completion (%)")
-    axA.set_title(f"Longitudinal ITT Attrition (n = {e2['n_true_longitudinal_trials']} RCTs)")
+    axA.set_ylabel("Randomized-Denominator Coverage (%)")
+    axA.set_title(f"Longitudinal PRO Coverage (n = {e2['n_true_longitudinal_trials']} RCTs)")
     axA.legend(loc="lower left", fontsize=6.2)
     panel_tag(axA, "A", x=-0.16, y=1.05)
 
-    # Panel B: Open-Label vs Double-Blind Differential Attrition |Delta Compliance| (n=46)
+    # Panel B: Open-Label vs Double-Blind Between-Arm Completion Difference (n=24)
     axB = fig.add_subplot(gs_top[0, 1])
     ol = DF_MNAR[DF_MNAR["is_open_label"] == 1]["abs_diff_comp_pp"].values
     bl = DF_MNAR[DF_MNAR["is_open_label"] == 0]["abs_diff_comp_pp"].values
@@ -281,19 +285,19 @@ def make_figure_2():
     axB.scatter(0 + rng.uniform(-0.14, 0.14, len(ol)), ol, s=22, color=PAL["vermilion"], alpha=0.82, edgecolors=PAL["dark"], lw=0.45, zorder=4)
     axB.scatter(1 + rng.uniform(-0.14, 0.14, len(bl)), bl, s=22, color=PAL["blue"], alpha=0.82, edgecolors=PAL["dark"], lw=0.45, zorder=4)
     axB.axhline(10.0, ls="--", lw=0.85, color=PAL["slate"], zorder=1)
-    axB.text(-0.44, 10.6, "10 pp differential\nthreshold", ha="left", va="bottom", fontsize=6.1, color=PAL["slate"])
-    axB.text(0.97, 0.96, f"Open-Label median {e2['open_label_median_abs_diff_pp']:.1f} pp\nvs Double-Blind {e2['double_blind_median_abs_diff_pp']:.1f} pp\nMann–Whitney P = {e2['open_label_vs_blind_diff_p']:.4f}",
+    axB.text(-0.44, 10.6, "10-pp between-arm\nthreshold", ha="left", va="bottom", fontsize=6.1, color=PAL["slate"])
+    axB.text(0.97, 0.96, f"Open-Label median {e2['open_label_median_abs_diff_pp']:.1f} pp\nvs Double-Blind {e2['double_blind_median_abs_diff_pp']:.1f} pp\nMann–Whitney P = {e2['open_label_vs_blind_diff_p']:.3f}",
              transform=axB.transAxes, ha="right", va="top", fontsize=6.1, fontweight="bold", color=PAL["dark"],
              bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=PAL["light_gray"], alpha=0.95), zorder=6)
     axB.set_xticks([0, 1])
     axB.set_xticklabels([f"Open-Label\n(n = {len(ol)})", f"Double-Blind\n(n = {len(bl)})"], fontsize=6.6)
     axB.set_ylim(-0.8, max(28.0, float(DF_MNAR["abs_diff_comp_pp"].max()) + 12.0))
     axB.set_yticks([0, 10, 20, 30, 40])
-    axB.set_ylabel("|Experimental − Control Completion| (pp)")
-    axB.set_title("Differential Arm Attrition by Blinding")
+    axB.set_ylabel("|Between-Arm Completion Difference| (pp)")
+    axB.set_title("Between-Arm Difference by Blinding")
     panel_tag(axB, "B", x=-0.16, y=1.05)
 
-    # Panel C: Arm-Specific Late ITT Completion Scatter (Exp vs Ctrl) across all 46 trials
+    # Panel C: Arm-Specific Late Coverage Scatter across all 24 trials
     axC = fig.add_subplot(gs_bot[0, 0])
     axC.plot([0, 100], [0, 100], ls="--", lw=0.9, color=PAL["slate"], zorder=1)
     axC.fill_between([0, 100], [0, 100], [10, 100], color=PAL["light_gray"], alpha=0.25, zorder=0)
@@ -307,10 +311,10 @@ def make_figure_2():
 
     # Annotate key landmark trials cleanly with zero collisions (100% dynamic completion labels!)
     ann_specs = {
-        "NCT02574455": (-14, -13, "right", "ASCENT"),
-        "NCT01419197": (0, 62, "left", "TH3RESA"),
+        "NCT02574455": (-18, 14, "right", "ASCENT"),
+        "NCT01419197": (4, 58, "left", "TH3RESA"),
         "NCT02422615": (-18, -24, "center", "MONALEESA-3"),
-        "NCT03197935": (-14, 14, "right", "IMpassion031"),
+        "NCT03197935": (-16, 14, "right", "IMpassion031"),
         "NCT02107703": (24, -8, "left", "MONARCH 2"),
         "NCT02437318": (-4, 20, "center", "SOLAR-1"),
     }
@@ -326,13 +330,13 @@ def make_figure_2():
 
     axC.set_xlim(0, 104); axC.set_ylim(0, 104)
     axC.set_xticks([0, 20, 40, 60, 80, 100]); axC.set_yticks([0, 20, 40, 60, 80, 100])
-    axC.set_xlabel("Control-Arm Late ITT PRO Completion (%)")
-    axC.set_ylabel("Experimental-Arm Late ITT Completion (%)")
-    axC.set_title(f"Late ITT PRO Completion Across {e2['n_continuous_2arm_pro_trials']} Phase III RCTs (Above Diagonal = Higher Control Dropout)", loc="left", fontsize=7.5)
+    axC.set_xlabel("Control-Arm Late Randomized-Denominator PRO Coverage (%)")
+    axC.set_ylabel("Experimental-Arm Late PRO Coverage (%)")
+    axC.set_title(f"Late Randomized-Denominator Coverage Across {e2['n_continuous_2arm_pro_trials']} Phase III RCTs (Above Diagonal = Lower Control Coverage)", loc="left", fontsize=7.2)
     h_leg = [
         Line2D([0], [0], marker="o", color="w", markerfacecolor=PAL["vermilion"], markeredgecolor=PAL["dark"], markersize=5.2, label="Open-label RCT"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor=PAL["blue"], markeredgecolor=PAL["dark"], markersize=5.2, label="Double-blind RCT"),
-        Line2D([0], [0], marker="^", color="w", markerfacecolor=PAL["slate"], markeredgecolor=PAL["dark"], markersize=5.8, label=f"|ΔCompletion| ≥ 10 pp ({e2['n_diff_attrition_ge10pp']}/{e2['n_continuous_2arm_pro_trials']})"),
+        Line2D([0], [0], marker="^", color="w", markerfacecolor=PAL["slate"], markeredgecolor=PAL["dark"], markersize=5.8, label=f"|ΔCoverage| ≥ 10 pp ({e2['n_diff_attrition_ge10pp']}/{e2['n_continuous_2arm_pro_trials']})"),
     ]
     axC.legend(handles=h_leg, loc="lower right", fontsize=6.2)
     panel_tag(axC, "C", x=-0.10, y=1.05)
@@ -386,8 +390,8 @@ def make_figure_3():
              bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.85), zorder=6)
     axA.set_xlim(0, 2.0); axA.set_ylim(-3, max(82, float(max(c_exp0)) + 14))
     axA.set_xlabel("Experimental Dropout Deterioration (−δ, MID Units)")
-    axA.set_ylabel("Reversal to Significant Detriment (%)")
-    axA.set_title(f"MNAR Reversal Curve (n = {n_elig3})", fontsize=7.8)
+    axA.set_ylabel("Harm-Threshold Crossings (%)")
+    axA.set_title(f"MNAR Harm-Threshold Curve (n = {n_elig3})", fontsize=7.8)
     axA.legend(loc="upper left", fontsize=6.0)
     panel_tag(axA, "A", x=-0.16, y=1.05)
 
@@ -400,21 +404,32 @@ def make_figure_3():
     yb = np.arange(len(sub_b))
     axB.axvline(0.0, ls="--", lw=0.85, color=PAL["slate"], zorder=1)
     for i, (_, r) in enumerate(sub_b.iterrows()):
-        axB.plot([r["obs_diff_mid"], r["asym50_1mid_diff_mid"]], [i, i], color=PAL["slate"], lw=1.1, zorder=2)
-        axB.scatter(r["obs_diff_mid"], i, s=28, facecolors="white", edgecolors=PAL["blue"], lw=1.1, zorder=4)
         col_s = PAL["vermilion"] if r["asym50_1mid_flip_stat"] == 1 else PAL["navy"]
-        axB.scatter(r["asym50_1mid_diff_mid"], i, s=34, color=col_s, edgecolors=PAL["dark"], lw=0.5, zorder=5)
+        col_ci = "#D55E00" if r["asym50_1mid_flip_stat"] == 1 else "#6C8EBF"
+        # Thin shifted 95% CI whisker slightly offset downward (-0.18) so it is visually distinct from connecting segment
+        if "asym50_1mid_ci_lo_mid" in r and pd.notna(r["asym50_1mid_ci_lo_mid"]):
+            ci_lo, ci_hi = float(r["asym50_1mid_ci_lo_mid"]), float(r["asym50_1mid_ci_hi_mid"])
+            axB.plot([ci_lo, ci_hi], [i - 0.22, i - 0.22], color=col_ci, lw=0.85, alpha=0.85, zorder=2)
+            axB.plot([ci_lo, ci_lo], [i - 0.31, i - 0.13], color=col_ci, lw=0.75, alpha=0.85, zorder=2)
+            axB.plot([ci_hi, ci_hi], [i - 0.31, i - 0.13], color=col_ci, lw=0.75, alpha=0.85, zorder=2)
+        axB.plot([r["obs_diff_mid"], r["asym50_1mid_diff_mid"]], [i, i], color=PAL["slate"], lw=1.2, zorder=3)
+        axB.scatter(r["obs_diff_mid"], i, s=26, facecolors="white", edgecolors=PAL["blue"], lw=1.1, zorder=4)
+        axB.scatter(r["asym50_1mid_diff_mid"], i, s=32, color=col_s, edgecolors=PAL["dark"], lw=0.5, zorder=5)
     axB.set_yticks(yb)
     axB.set_yticklabels([NCT_SHORT.get(n, n) for n in sub_b["nct"]], fontsize=6.2)
-    axB.set_xlim(min(-1.12, float(sub_b["asym50_1mid_diff_mid"].min()) - 0.14), max(0.68, float(sub_b["obs_diff_mid"].max()) + 0.14))
+    min_x = float(sub_b["asym50_1mid_ci_lo_mid"].min()) if "asym50_1mid_ci_lo_mid" in sub_b.columns else float(sub_b["asym50_1mid_diff_mid"].min())
+    max_x = max(float(sub_b["obs_diff_mid"].max()), float(sub_b["asym50_1mid_ci_hi_mid"].max()) if "asym50_1mid_ci_hi_mid" in sub_b.columns else 0.5)
+    axB.set_xlim(min(-1.55, min_x - 0.10), max(0.70, max_x + 0.10))
+    axB.set_ylim(-0.65, len(sub_b) - 0.35)
     axB.set_xlabel("Between-Arm PRO Contrast (MID Units)")
-    axB.set_title("Observed vs MNAR-Shifted Contrasts", fontsize=7.8)
+    axB.set_title("Unshifted vs MNAR-Shifted Contrasts", fontsize=7.8)
     h_b = [
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="white", markeredgecolor=PAL["blue"], markeredgewidth=1.1, markersize=5.0, label="Observed complete-case"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor=PAL["vermilion"], markeredgecolor=PAL["dark"], markersize=5.2, label="Asym. MNAR: reversed (CI < 0)"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor=PAL["navy"], markeredgecolor=PAL["dark"], markersize=5.2, label="Asym. MNAR: non-reversed"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor="white", markeredgecolor=PAL["blue"], markeredgewidth=1.1, markersize=4.8, label="Unshifted estimate (δ = 0)"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=PAL["vermilion"], markeredgecolor=PAL["dark"], markersize=5.0, label="Asym. MNAR: crossed harm (CI < 0)"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=PAL["navy"], markeredgecolor=PAL["dark"], markersize=5.0, label="Asym. MNAR: did not cross"),
+        Line2D([0], [0], color="#6C8EBF", lw=0.95, label="Shifted 95% CI (offset below)"),
     ]
-    axB.legend(handles=h_b, loc="upper left", fontsize=5.85, handletextpad=0.4, borderpad=0.35)
+    axB.legend(handles=h_b, loc="upper left", fontsize=5.55, handletextpad=0.35, borderpad=0.30)
     panel_tag(axB, "B", x=-0.24, y=1.05)
 
     # Panel C: Complete 18-Specification Multiverse Horizontal Bar Chart (crisp non-truncated labels!)
@@ -455,8 +470,8 @@ def make_figure_3():
     axC.set_yticklabels([mv_labels.get(r["spec_id"], r["label"]) for _, r in mv_clean.iterrows()], fontsize=6.05)
     axC.set_xlim(0, max(58, float(mv_clean["flip_pct"].max()) + 16))
     axC.set_xticks([0, 10, 20, 30, 40, 50])
-    axC.set_xlabel("Maintained/Favorable Trials Reversing to Significant PRO Detriment (%)")
-    axC.set_title("18-Specification MNAR Tipping-Point Multiverse", loc="left", pad=4, fontsize=7.8)
+    axC.set_xlabel("Non-Detrimental Trials Crossing Harm Threshold (95% CI < 0) (%)")
+    axC.set_title("18-Specification MNAR Harm-Threshold Multiverse", loc="left", pad=4, fontsize=7.8)
     panel_tag(axC, "C", x=-0.76, y=1.03)
 
     save_fig(fig, "Figure_2", is_main=True)
@@ -495,23 +510,23 @@ def make_figure_4():
                          bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.88),
                          arrowprops=dict(arrowstyle="-", lw=0.45, color=PAL["slate"]), zorder=6)
     par4 = M["engine2_attrition_and_mnar"]["ctgov_toxicity_pro_paradox"]
-    axA.text(0.97, 0.96, f"Toxicity–PRO Paradox:\n{par4['n_paradox_ge10pp_maint']}/{par4['n_sae_excess_ge10pp']} ({par4['pct_of_excess_sae_maintaining_pro']:.0f}%) with ΔSAE ≥+10 pp\nmaintained complete-case PROs",
-             transform=axA.transAxes, ha="right", va="top", fontsize=6.0, fontweight="bold", color=PAL["vermilion"],
-             bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=PAL["vermilion"], alpha=0.94), zorder=7)
+    axA.text(0.98, 0.96, f"All 24 lacked unshifted\nPRO detriment:\n{par4['n_paradox_ge10pp_maint']}/{par4['n_sae_excess_ge10pp']} (≥+10 pp) vs {par4['n_sae_lt10pp_maint']}/{par4['n_sae_lt10pp']} (<10 pp)\nρ = {par4['spearman_delta_sae_vs_obs_pro_rho']:.3f}, P = {par4['spearman_delta_sae_vs_obs_pro_p']:.3f}",
+             transform=axA.transAxes, ha="right", va="top", fontsize=5.6, fontweight="bold", color=PAL["dark"],
+             bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=PAL["light_gray"], alpha=0.95), zorder=7)
     axA.set_xlim(min(-18, float(sae_df["delta_sae_pp"].min()) - 4), max(38, float(sae_df["delta_sae_pp"].max()) + 4)); axA.set_ylim(min(-1.25, float(sae_df["obs_diff_mid"].min()) - 0.35), max(1.95, float(sae_df["obs_diff_mid"].max()) + 0.30))
     axA.set_xlabel("Experimental − Control Serious AE Rate (pp)")
-    axA.set_ylabel("Complete-Case PRO Contrast (MID Units)")
-    axA.set_title(f"Toxicity–PRO Paradox (n = {par4['n_with_sae_data']})", fontsize=7.8)
+    axA.set_ylabel("Unshifted PRO Contrast (MID Units)")
+    axA.set_title(f"Toxicity & Unshifted PROs (n = {par4['n_with_sae_data']})", fontsize=7.8)
     panel_tag(axA, "A", x=-0.18, y=1.05)
 
-    # Panel B: Dual-Engine Operational PRO Spin & CONSORT-PRO Deficits (n = 64 RCT PRO Pubs)
+    # Panel B: Dual-Engine Operational Framing/Discordance Flags & Omissions (n = 52 RCT PRO Pubs)
     axB = fig.add_subplot(gs_top[0, 1])
     items = [
         ("MNAR sensitivity\nomitted (S5)", pr["S5_mnar_omitted_pct"], kp["S5_mnar_omitted"]["kappa"], PAL["navy"]),
         ("Attrition rate\nomitted (S3)", pr["S3_attrition_omitted_pct"], kp["S3_attrition_omitted"]["kappa"], PAL["blue"]),
-        ("Any Major PRO\nSpin (S1 or S2)", pr["Major_Spin_pct"], kp["Composite_Major_Spin"]["kappa"], PAL["vermilion"]),
+        ("Any Operational\nFlag (S1 or S2)", pr["Major_Spin_pct"], kp["Composite_Major_Spin"]["kappa"], PAL["vermilion"]),
         ("Equivalence from\nnull p>0.05 (S1)", pr["S1_equiv_null_spin_pct"], kp["S1_equiv_null_spin"]["kappa"], PAL["orange"]),
-        ("Subscale / toxicity\ndiscordance (S2)", pr["S2_subscale_tox_spin_pct"], kp["S2_subscale_tox_spin"]["kappa"], PAL["purple"]),
+        ("Global–symptom\ndiscordance (S2)", pr["S2_subscale_tox_spin_pct"], kp["S2_subscale_tox_spin"]["kappa"], PAL["purple"]),
         ("Effect / MID\nomitted (S4)", pr["S4_effect_mid_omitted_pct"], kp["S4_effect_mid_omitted"]["kappa"], PAL["teal"]),
     ]
     yb = np.arange(len(items))[::-1]
@@ -523,38 +538,48 @@ def make_figure_4():
     axB.set_xlim(0, 154)
     axB.set_xticks([0, 25, 50, 75, 100])
     axB.set_xlabel("Prevalence Among PRO Abstracts (%)")
-    axB.set_title(f"Operational Spin & Deficits (n = {e3['n_audited_pro_publications']})", fontsize=7.8)
+    axB.set_title(f"Operational Flags & Omissions (n = {e3['n_audited_pro_publications']})", fontsize=7.6)
     panel_tag(axB, "B", x=-0.34, y=1.05)
 
-    # Panel C: Multivariable Zou HC0 Modified Poisson Forest Plot (Non-Pub & Major Spin)
+    # Panel C: Multivariable Zou HC0 Modified Poisson Forest Plot (Non-Pub & Operational Flags, incl. Industry row!)
     axC = fig.add_subplot(gs_bot[0, 0])
     p_nopro = M["engine1_census_and_lag"]["publication_lag"]["poisson_no_pro_pub"]["terms"]
     p_spin = e3["poisson_major_spin"]["terms"]
+    raw_ind = e3["raw_industry_vs_academic"]
     rows_f = [
-        ("Non-Pub: Large trial (N ≥ 400)", p_nopro["is_large"], PAL["teal"]),
-        ("Non-Pub: Industry sponsor", p_nopro["is_industry"], PAL["teal"]),
-        ("Non-Pub: Open-label design", p_nopro["is_open_label"], PAL["teal"]),
-        ("Major Spin: Metastatic vs Early", p_spin["is_metastatic"], PAL["vermilion"]),
-        ("Major Spin: Post-2020 SISAQOL", p_spin["post_sisaqol"], PAL["vermilion"]),
-        ("Major Spin: Open-label vs Blinded", p_spin["is_open_label"], PAL["vermilion"]),
+        ("Non-Pub: Large trial (N ≥ 400)", p_nopro["is_large"], PAL["teal"], False),
+        ("Non-Pub: Industry sponsor", p_nopro["is_industry"], PAL["teal"], False),
+        ("Non-Pub: Open-label design", p_nopro["is_open_label"], PAL["teal"], False),
+        ("Op. Flag: Industry vs Academic*", p_spin["is_industry"], PAL["vermilion"], True),
+        ("Op. Flag: Metastatic vs Early", p_spin["is_metastatic"], PAL["vermilion"], False),
+        ("Op. Flag: 2020–2026 vs 2010–2019", p_spin["post_sisaqol"], PAL["vermilion"], False),
+        ("Op. Flag: Open-label vs Blinded", p_spin["is_open_label"], PAL["vermilion"], False),
     ]
     yc = np.arange(len(rows_f))[::-1]
     axC.axvline(1.0, ls="--", lw=0.85, color=PAL["slate"], zorder=1)
-    for i, (lbl, v, col) in enumerate(rows_f):
-        axC.hlines(yc[i], v["ci_lo"], min(v["ci_hi"], 4.4), color=col, lw=1.6, zorder=3)
-        axC.scatter(v["aRR"], yc[i], s=36, color=col, edgecolors=PAL["dark"], lw=0.5, zorder=4)
+    for i, (lbl, v, col, is_ind_wide) in enumerate(rows_f):
+        hi_plot = min(v["ci_hi"], 4.35)
+        axC.hlines(yc[i], v["ci_lo"], hi_plot, color=col, lw=1.6, zorder=3)
+        if v["ci_hi"] > 4.35:
+            axC.annotate("", xy=(4.48, yc[i]), xytext=(4.20, yc[i]),
+                         arrowprops=dict(arrowstyle="->", lw=1.3, color=col), zorder=4)
+        if v["aRR"] <= 4.35:
+            axC.scatter(v["aRR"], yc[i], s=36, color=col, edgecolors=PAL["dark"], lw=0.5, zorder=4)
+        else:
+            axC.scatter(4.35, yc[i], s=34, marker=">", color=col, edgecolors=PAL["dark"], lw=0.5, zorder=5)
         p_s = f"P={v['p_value']:.3f}" if v["p_value"] >= 0.001 else "P<0.001"
         ev = v["e_value"]["point"]
-        axC.text(4.65, yc[i], f"aRR {v['aRR']:.2f} ({v['ci_lo']:.2f}–{v['ci_hi']:.2f}); {p_s} | E={ev:.2f}",
-                 va="center", ha="left", fontsize=6.1, color=PAL["dark"],
+        extra = f" | {raw_ind['industry_flagged_n']}/{raw_ind['industry_total_n']} vs {raw_ind['academic_flagged_n']}/{raw_ind['academic_total_n']}" if is_ind_wide else f" | E={ev:.2f}"
+        axC.text(4.62, yc[i], f"aRR {v['aRR']:.2f} ({v['ci_lo']:.2f}–{v['ci_hi']:.2f}); {p_s}{extra}",
+                 va="center", ha="left", fontsize=5.95, color=PAL["dark"],
                  fontweight=("bold" if v["p_value"] < 0.05 else "normal"))
     axC.set_yticks(yc)
-    axC.set_yticklabels([r[0] for r in rows_f], fontsize=6.3)
-    axC.set_xlim(0.35, 10.2)
+    axC.set_yticklabels([r[0] for r in rows_f], fontsize=6.1)
+    axC.set_xlim(0.35, 11.2)
     axC.set_xticks([0.5, 1.0, 2.0, 3.0, 4.0])
-    axC.set_ylim(-0.6, 5.6)
-    axC.set_xlabel("Adjusted Risk Ratio (Zou HC0 Modified Poisson Regression; R 4.5.3 Verified)")
-    axC.set_title(f"Predictors of PRO Non-Publication (n = {M['engine1_census_and_lag']['publication_lag']['n_pcd_eligible_pre2025']}) & Major Spin (n = {e3['n_audited_pro_publications']})", loc="left", pad=4, fontsize=7.6)
+    axC.set_ylim(-0.6, len(rows_f) - 0.4)
+    axC.set_xlabel("Adjusted Risk Ratio (Zou HC0 Modified Poisson; *aRR 6.12 exceeds x-axis due to 1/10 academic sparsity)")
+    axC.set_title(f"Predictors of PRO Non-Publication (n = {M['engine1_census_and_lag']['publication_lag']['n_pcd_eligible_pre2025']}) & Operational Flags (n = {e3['n_audited_pro_publications']})", loc="left", pad=4, fontsize=7.4)
     panel_tag(axC, "C", x=-0.42, y=1.05)
 
     save_fig(fig, "Figure_S2", is_main=False)
@@ -596,15 +621,16 @@ def make_figure_5():
     axA.set_xticklabels(st_lbls, fontsize=6.2)
     axA.set_ylim(0, 76)
     axA.set_yticks([0, 20, 40, 60])
-    axA.set_ylabel("PRO Claim / Credit Acceptance (%)")
-    axA.set_title("Four-Way Acceptance (Tri-State Evaluable)")
+    axA.set_ylabel("Share of Evaluable Indications (%)")
+    axA.set_title("PRO Reporting, Grading & Labeling")
     cc = e4["concordance"]
     p_ef = cc["mcnemar_ema51_vs_fda14"]["p_exact"]
+    p_esmo_fda = cc["mcnemar_esmo_vs_fda14"]["p_exact"]
     fk_val = cc["primary_4way_fleiss_kappa_dual_evaluable"]
     fk_str = f"−{abs(fk_val):.3f}" if fk_val < 0 else f"{fk_val:.3f}"
-    axA.text(0.97, 0.96, f"4-Way Fleiss κ = {fk_str} ({cc['primary_4way_fleiss_kappa_label']}; n = {cc['primary_4way_n_dual_evaluable']} dual)\nJournal vs ESMO (n = 50) P < 0.001\nEMA 5.1 vs FDA 14 (n = {cc['mcnemar_ema51_vs_fda14']['n']}) P = {p_ef:.3f}",
-             transform=axA.transAxes, ha="right", va="top", fontsize=5.9, fontweight="bold", color=PAL["navy"],
-             bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=PAL["light_gray"], alpha=0.94))
+    axA.text(0.97, 0.96, f"Exact McNemar comparisons:\nJournal vs ESMO (n=50): P < 0.001\nEMA 5.1 vs FDA 14 (n=36): P = {p_ef:.3f}\nESMO vs FDA 14 (n=44): P = {p_esmo_fda:.3f}\nBroad ESMO (+OlympiAD): 5/50 (10.0%)\nExplor. 4-way κ = {fk_str} (n=36 dual)",
+             transform=axA.transAxes, ha="right", va="top", fontsize=5.55, fontweight="bold", color=PAL["navy"],
+             bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=PAL["light_gray"], alpha=0.94))
     panel_tag(axA, "A", x=-0.16, y=1.05)
 
     # Panel B: ESMO-MCBS v2.0 Non-Curative QoL Disposition & -1 Toxicity Penalties
@@ -613,30 +639,31 @@ def make_figure_5():
     b_items = [
         ("Reviewed, not\nqualified", cats.get("Reviewed_Not_Qualified", 0), PAL["slate"]),
         ("QoL not\nprespecified", cats.get("Not_Prespecified", 0), PAL["purple"]),
-        ("QoL pending\ndata (2022–26)", cats.get("QoL_Pending_Data", 0), PAL["orange"]),
+        ("QoL pending\ndata", cats.get("QoL_Pending_Data", 0), PAL["orange"]),
         ("Toxicity −1\ndowngrade*", e4["esmo_tox_downgrade_n"], PAL["vermilion"]),
-        ("QoL +1 credit\nawarded", cats.get("QoL_Credit_Plus1", 0), PAL["teal"]),
+        ("QoL +1 credit\n(explicit)", cats.get("QoL_Credit_Plus1", 0), PAL["teal"]),
+        ("Tox +1 credit\n(w/ QoL note)", cats.get("Tox_Credit_With_QoL_Note", 0), PAL["sky"]),
     ]
     yb = np.arange(len(b_items))[::-1]
-    axB.barh(yb, [100.0 * x[1] / 50.0 for x in b_items], height=0.60, color=[x[2] for x in b_items], alpha=0.86, edgecolor=PAL["dark"], lw=0.45)
+    axB.barh(yb, [100.0 * x[1] / 50.0 for x in b_items], height=0.62, color=[x[2] for x in b_items], alpha=0.86, edgecolor=PAL["dark"], lw=0.45)
     for i, (_, cnt, _) in enumerate(b_items):
         pct = 100.0 * cnt / 50.0
-        axB.text(pct + 1.2, yb[i], f"{pct:.0f}% ({cnt}/50)", va="center", ha="left", fontsize=6.15, fontweight="bold", color=PAL["dark"])
+        axB.text(pct + 1.2, yb[i], f"{pct:.0f}% ({cnt}/50)", va="center", ha="left", fontsize=6.0, fontweight="bold", color=PAL["dark"])
     axB.set_yticks(yb)
-    axB.set_yticklabels([x[0] for x in b_items], fontsize=6.15)
+    axB.set_yticklabels([x[0] for x in b_items], fontsize=5.95)
     axB.set_xlim(0, 56)
     axB.set_xticks([0, 10, 20, 30, 40])
     axB.set_xlabel("Share of Non-Curative Scorecards (%)")
     axB.set_title("ESMO-MCBS v2.0 QoL & Toxicity Audit")
-    axB.text(0.98, 0.04, f"*Non-additive overlay:\n{e4['esmo_tox_paradox_n']}/{e4['esmo_tox_downgrade_n']} claimed maint. QoL", transform=axB.transAxes,
-             ha="right", va="bottom", fontsize=6.05, color=PAL["vermilion"], style="italic")
+    axB.text(0.98, 0.03, f"*Non-additive overlay:\n{e4['esmo_tox_paradox_n']}/{e4['esmo_tox_downgrade_n']} claimed maint. QoL\n(vs 23/40 non-downgraded)", transform=axB.transAxes,
+             ha="right", va="bottom", fontsize=5.6, color=PAL["vermilion"], style="italic")
     panel_tag(axB, "B", x=-0.34, y=1.05)
 
     # Panel C: 10-Trial Landmark Four-Way Concordance Matrix (clean non-overlapping cells!)
     axC = fig.add_subplot(gs_bot[0, 0])
     axC.axis("off")
-    axC.set_title("   Landmark Four-Way Concordance: Journal Claim vs ESMO-MCBS v2.0 vs EU EMA 5.1 vs US FDA 14",
-                  loc="left", pad=4, fontsize=7.2, fontweight="bold")
+    axC.set_title("   10 Dual-Authorized Landmark Trials: Journal PRO Reporting vs ESMO-MCBS v2.0 vs EU EMA 5.1 vs US FDA 14",
+                  loc="left", pad=4, fontsize=7.0, fontweight="bold")
     panel_tag(axC, "C", x=-0.015, y=1.02)
 
     mat_rows = [
@@ -644,12 +671,12 @@ def make_figure_5():
         ("MONALEESA-7 (Ribociclib)", "Double-blind", "Delayed QoL deterioration", "3 → 4 (+1 QoL)", "Absent", "Absent", "ESMO-only +1", PAL["teal"]),
         ("PALOMA-3 (Palbociclib)", "Double-blind", "Delayed QoL deterioration", "3 → 4 (+1 QoL)", "Subst. (C30)", "Absent", "EU+ESMO only", PAL["blue"]),
         ("EMILIA (T-DM1)", "Open-label", "Delayed symptom progression", "2 → 3 (+1 QoL)", "Subst. (FACT-B)", "Absent", "EU+ESMO only", PAL["blue"]),
-        ("OlympiAD (Olaparib)", "Open-label", "Improved/delayed QoL", "3 → 4 (+1 QoL/Tox)", "Endpoint only", "Absent", "ESMO-only +1", PAL["teal"]),
-        ("CAPItello-291 (Capivasertib)", "Double-blind", "Maintained QoL (S2 spin)", "3 → 2 (−1 Tox; NQ)", "Absent", "Absent", "Tox–PRO paradox", PAL["vermilion"]),
-        ("MONARCH 3 (Abemaciclib)", "Double-blind", "Maintained QoL (diarrhea)", "3 → 1 (−1 Tox; NQ)", "Absent", "Absent", "Tox–PRO paradox", PAL["vermilion"]),
-        ("SOLAR-1 (Alpelisib)", "Double-blind", "Maintained QoL", "3 → 1 (−1 Tox; NQ)", "Absent", "Absent", "Tox–PRO paradox", PAL["vermilion"]),
-        ("BOLERO-2 (Everolimus)", "Double-blind", "Maintained QoL (stomatitis)", "3 → 1 (−1 Tox; NQ)", "Subst. (No diff)", "Absent", "Tox–PRO paradox", PAL["vermilion"]),
-        ("DESTINY-Breast04 (T-DXd)", "Open-label", "Maintained QoL", "4 → 4 (Not prespec.)", "Endpoint only", "Absent", "Unprespec. PRO", PAL["orange"]),
+        ("OlympiAD (Olaparib)", "Open-label", "Improved/delayed QoL", "3 → 4 (+1 Tox; QoL note)", "Endpoint only", "Absent", "Tox +1 (QoL note)", PAL["sky"]),
+        ("CAPItello-291 (Capivasertib)", "Double-blind", "Maint. QoL (worse diarrhea)", "3 → 2 (−1 Tox; NQ)", "Absent", "Absent", "Tox / maint. QoL", PAL["vermilion"]),
+        ("MONARCH 3 (Abemaciclib)", "Double-blind", "Maintained QoL (diarrhea)", "3 → 1 (−1 Tox, −1 OS)", "Absent", "Absent", "Tox / maint. QoL", PAL["vermilion"]),
+        ("SOLAR-1 (Alpelisib)", "Double-blind", "Maintained QoL", "3 → 1 (−1 Tox, −1 OS)", "Absent", "Absent", "Tox / maint. QoL", PAL["vermilion"]),
+        ("BOLERO-2 (Everolimus)", "Double-blind", "Maintained QoL (stomatitis)", "3 → 1 (−1 Tox, −1 OS)", "Subst. (No diff)", "Absent", "Tox / maint. QoL", PAL["vermilion"]),
+        ("DESTINY-Breast04 (T-DXd)", "Open-label", "Maintained QoL", "4 → 4 (Card: not presp.)", "Endpoint only", "Absent", "Card: not presp.", PAL["orange"]),
     ]
     col_x = [0.00, 0.236, 0.326, 0.542, 0.692, 0.806, 0.866]
     headers = ["Trial (Agent)", "Blinding", "Journal PRO Narrative", "ESMO-MCBS v2.0", "EU EMA 5.1", "US FDA", "Concordance"]
@@ -685,15 +712,15 @@ def make_figure_s1():
     pp = e3["pre_vs_post_2020_sisaqol"]
     kp = e3["inter_engine_kappa"]
 
-    # Panel A: Pre-2020 vs Post-2020 SISAQOL Deficit Comparison
+    # Panel A: 2010–2019 vs 2020–2026 Operational Flag & Omission Comparison
     axA = fig.add_subplot(gs[0, 0])
-    cats = ["Major PRO\nSpin", "Attrition\nOmitted (S3)", "MNAR\nOmitted (S5)"]
+    cats = ["Any Op. Flag\n(S1 or S2)", "Attrition\nOmitted (S3)", "MNAR\nOmitted (S5)"]
     pre_v = [pp["pre2020_major_spin_pct"], pp["pre2020_attrition_omitted_pct"], pp["pre2020_mnar_omitted_pct"]]
     post_v = [pp["post2020_major_spin_pct"], pp["post2020_attrition_omitted_pct"], pp["post2020_mnar_omitted_pct"]]
     xa = np.arange(3)
     bw = 0.36
-    axA.bar(xa - bw / 2, pre_v, bw * 0.88, color=PAL["slate"], label=f"Pre-2020 (n={pp['pre2020_n']})")
-    axA.bar(xa + bw / 2, post_v, bw * 0.88, color=PAL["blue"], label=f"Post-2020 SISAQOL (n={pp['post2020_n']})")
+    axA.bar(xa - bw / 2, pre_v, bw * 0.88, color=PAL["slate"], label=f"2010–2019 (n={pp['pre2020_n']})")
+    axA.bar(xa + bw / 2, post_v, bw * 0.88, color=PAL["blue"], label=f"2020–2026 (n={pp['post2020_n']})")
     for i in range(3):
         axA.text(i - bw / 2 - 0.04, pre_v[i] + 2.2, f"{pre_v[i]:.1f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=PAL["slate"])
         axA.text(i + bw / 2 + 0.04, post_v[i] + 2.2, f"{post_v[i]:.1f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=PAL["blue"])
@@ -702,18 +729,18 @@ def make_figure_s1():
     axA.set_ylim(0, 118)
     axA.set_yticks([0, 25, 50, 75, 100])
     axA.set_ylabel("Prevalence Among PRO Abstracts (%)")
-    axA.set_title("Pre- vs Post-2020 SISAQOL Era")
+    axA.set_title("2010–2019 vs 2020–2026 Framing & Omissions")
     axA.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=6.2, frameon=False)
     panel_tag(axA, "A", x=-0.18, y=1.06)
 
-    # Panel B: Engine A vs Engine B Inter-Engine Cohen's Kappa & Agreement %
+    # Panel B: Engine A vs Engine B Independent Reproducibility (Cohen's Kappa & Agreement %)
     axB = fig.add_subplot(gs[0, 1])
     k_order = [
         ("S5: MNAR\nomitted", kp["S5_mnar_omitted"]),
-        ("S2: Subscale/\ntox spin", kp["S2_subscale_tox_spin"]),
-        ("S1: Equiv-null\nspin", kp["S1_equiv_null_spin"]),
-        ("Composite\nMajor Spin", kp["Composite_Major_Spin"]),
         ("S3: Attrition\nomitted", kp["S3_attrition_omitted"]),
+        ("S2: Global–symp.\ndiscordance", kp["S2_subscale_tox_spin"]),
+        ("S1: Equiv-null\nframing", kp["S1_equiv_null_spin"]),
+        ("Composite\nOp. Flag", kp["Composite_Major_Spin"]),
         ("S4: Effect/MID\nomitted", kp["S4_effect_mid_omitted"]),
     ]
     yb = np.arange(len(k_order))[::-1]
@@ -730,7 +757,7 @@ def make_figure_s1():
     axB.set_xlim(0, 1.62)
     axB.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     axB.set_xlabel("Inter-Engine Cohen's κ (Landis & Koch Benchmarks)")
-    axB.set_title("Engine A vs Engine B Adjudication Parity")
+    axB.set_title("Engine A vs Engine B Reproducibility")
     panel_tag(axB, "B", x=-0.38, y=1.06)
 
     save_fig(fig, "Figure_S3", is_main=False)
@@ -778,9 +805,9 @@ def make_figure_s2():
     m_miss = [float(0.5 * (g["miss_exp_pct"] + g["miss_ctrl_pct"]).median()) if len(g) else 0 for _, g in groups]
     r_a50 = [100.0 * float(g["asym50_1mid_flip_stat"].mean()) if len(g) else 0 for _, g in groups]
     r_a0 = [100.0 * float(g["asym0_1mid_flip_stat"].mean()) if len(g) else 0 for _, g in groups]
-    axB.bar(xb - bw, m_miss, bw * 0.9, color=PAL["slate"], label="Median late missingness (%)")
-    axB.bar(xb, r_a50, bw * 0.9, color=PAL["blue"], label="Asym. −1.0/−0.5 MID flip (%)")
-    axB.bar(xb + bw, r_a0, bw * 0.9, color=PAL["vermilion"], label="Exp-only −1.0/0 MID flip (%)")
+    axB.bar(xb - bw, m_miss, bw * 0.9, color=PAL["slate"], label="Median late non-coverage (%)")
+    axB.bar(xb, r_a50, bw * 0.9, color=PAL["blue"], label="Asym. −1.0/−0.5 MID crossings (%)")
+    axB.bar(xb + bw, r_a0, bw * 0.9, color=PAL["vermilion"], label="Exp-only −1.0/0 MID crossings (%)")
     for i in range(3):
         axB.text(i - bw, m_miss[i] + 1.8, f"{m_miss[i]:.0f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=PAL["slate"])
         axB.text(i, r_a50[i] + 1.8, f"{r_a50[i]:.0f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=PAL["blue"])
@@ -790,7 +817,7 @@ def make_figure_s2():
     axB.set_ylim(0, 114)
     axB.set_yticks([0, 20, 40, 60, 80, 100])
     axB.set_ylabel("Percentage (%)")
-    axB.set_title("Instrument-Stratified Missingness & Flips")
+    axB.set_title("Instrument-Stratified Non-Coverage & Crossings")
     axB.legend(loc="upper center", bbox_to_anchor=(0.48, -0.25), ncol=1, fontsize=6.05, frameon=False)
     panel_tag(axB, "B", x=-0.18, y=1.06)
 
@@ -805,4 +832,4 @@ if __name__ == "__main__":
     make_figure_5()
     make_figure_s1()
     make_figure_s2()
-    print("[PASS] All 7 Article 39 vector figures generated cleanly!")
+    print("[PASS] All 7 Phase III Breast Cancer PRO Audit vector figures generated cleanly!")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Article 39 (B18) — Stage 1 Full Public Data Acquisition & Cryptographic SHA-256 Lock
+Phase III Breast Cancer PRO Audit — Stage 1 Full Public Data Acquisition & Cryptographic SHA-256 Lock
 100% Real Public Open-Access Data Sources:
   1. ClinicalTrials.gov REST API v2:
      - ALL Phase III Breast Cancer Interventional Trials with PRO/HRQoL Endpoints (2010-2026; N=429)
@@ -25,8 +25,8 @@ import requests
 import pandas as pd
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(BASE, "_WORK", "01_raw_data")
-VER = os.path.join(BASE, "_WORK", "06_verification")
+RAW = os.path.join(BASE, "raw_data")
+VER = os.path.join(BASE, "verification")
 SMPC_DIR = os.path.join(RAW, "ema_smpc_pdfs")
 for d in (RAW, VER, SMPC_DIR):
     os.makedirs(d, exist_ok=True)
@@ -497,4 +497,4 @@ if __name__ == "__main__":
     download_ema()
     download_pubmed_links(ct_studies, esmo_brca)
     write_sha256_locks()
-    print("[DONE] Article 39 (B18) Stage 1 full real public data acquisition COMPLETE!")
+    print("[DONE] Phase III Breast Cancer PRO Audit Stage 1 full real public data acquisition COMPLETE!")

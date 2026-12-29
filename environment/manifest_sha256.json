@@ -5,23 +5,23 @@
   "files": [
     {
       "path": "code/01_download_full_data.py",
-      "bytes": 26178,
-      "sha256": "190f0d68741c082929ccce9c5c8d75c05c5a01623ec6d76c003ad51c81e80d97"
+      "bytes": 26188,
+      "sha256": "251414a61a31919cc2278c4afa23c51351ade56dc001a5908a53af1a71023f17"
     },
     {
-      "path": "code/02_analyze_b18.py",
-      "bytes": 162269,
-      "sha256": "e1172a7172d11a3b5ff9662024322a196b6e46983179e50de52df8e178347683"
+      "path": "code/02_analyze_pro_audit.py",
+      "bytes": 195653,
+      "sha256": "83d1b8d6fe112c360ae629c6fc02e63e189d9913b233f0f32114c86338f11db7"
     },
     {
       "path": "code/02b_r_cross_verify.R",
-      "bytes": 10013,
-      "sha256": "778071b22784f038b6a2be5e1f371d7f152ec5bc938340d73217ab57ffa26f02"
+      "bytes": 14162,
+      "sha256": "3e960169fccc8d65a8ec97a8a703c9841939ab197983442bff931cccac9bb8ed"
     },
     {
       "path": "code/04_make_figures.py",
-      "bytes": 49599,
-      "sha256": "08349d5c2128263716477d66a6f208dc81ab6a16c37631a9786f56a48f53cf07"
+      "bytes": 52111,
+      "sha256": "272ebd3382702caf859d3981f3d173b55ee43b8396960f4da352fc13b4e9a661"
     },
     {
       "path": "code/tnr_nogrid_mpl.py",
@@ -55,18 +55,18 @@
     },
     {
       "path": "results/ctgov_mnar_tipping_point_trials.csv",
-      "bytes": 11848,
-      "sha256": "ff3b678efe0719bea22a0f1e3d56e5a29134d581cbbefba705589ad03404bde3"
+      "bytes": 13621,
+      "sha256": "d0ed4d5260ef222d817a3efa66686042f1485dd7186562b05691574e721a98df"
     },
     {
       "path": "results/esmo_fda_ema_concordance_63.csv",
-      "bytes": 18799,
-      "sha256": "54b20a749a9dcb2efb121b6dcfff517fab127143df300a055575e8f992c84363"
+      "bytes": 20301,
+      "sha256": "a37d21bcf89f7482a9460b3129988604c58486eaaf3bbe02f9f3684567fa686d"
     },
     {
       "path": "results/master_results.json",
-      "bytes": 32453,
-      "sha256": "a6765ff0040f4d76cb84751ca422ee6fab2df6651f1ff8fb06a23ff56d439d4b"
+      "bytes": 41577,
+      "sha256": "70d614b2583c19f771b1207426fc45f2b6460a830f599f1db38731d48cb79b97"
     },
     {
       "path": "results/multiverse_18_mnar_specs.csv",
@@ -76,12 +76,12 @@
     {
       "path": "results/pro_spin_verbatim_ledger.csv",
       "bytes": 23191,
-      "sha256": "c1a3dae217b814ad1237e43da064d0f87a2fd65e048e8e9ab0dbf44c58db296a"
+      "sha256": "595a8a7f154a6dd8e547658d1dc7a8dbc3a1c8e42c022635df8fff32d718627c"
     },
     {
       "path": "results/r_cross_verification.json",
-      "bytes": 1783,
-      "sha256": "493dee54761f6eae6af9847f4864eeb97ca94a6f06ba9024e98425e955f97c56"
+      "bytes": 2500,
+      "sha256": "f9a5a4f6386593f3c1374adca20395be98345303d1e1edf649f3fe7fbfea0f64"
     }
   ]
 }

@@ -10,8 +10,8 @@
     },
     {
       "path": "code/02_analyze_pro_audit.py",
-      "bytes": 195653,
-      "sha256": "83d1b8d6fe112c360ae629c6fc02e63e189d9913b233f0f32114c86338f11db7"
+      "bytes": 196827,
+      "sha256": "a3e86e91492de79df11c080118c09ca2d0f32be908a3fa63f9b39be4bfaeb718"
     },
     {
       "path": "code/02b_r_cross_verify.R",
@@ -75,8 +75,8 @@
     },
     {
       "path": "results/pro_spin_verbatim_ledger.csv",
-      "bytes": 23191,
-      "sha256": "595a8a7f154a6dd8e547658d1dc7a8dbc3a1c8e42c022635df8fff32d718627c"
+      "bytes": 23607,
+      "sha256": "ddd2f9f8e694814e3ab464ec310b94fd4340b2fd898238ddc6cd452d1d231121"
     },
     {
       "path": "results/r_cross_verification.json",

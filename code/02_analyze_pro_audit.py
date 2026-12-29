@@ -2285,7 +2285,28 @@ def run_engine3_spin_audit(articles, df_ct):
             q1_best = _pick_best(s1_ev_quotes)
             quote_parts = [q1_best]
         else:
-            quote_parts = [rc_valid[-1][1]] if rc_valid else [_split_sents(ab)[-1]]
+            # Select final substantive conclusion sentence, skipping trailing registration metadata or abbreviation stubs (e.g., 'TH.', 'EUDRACT')
+            _ab_uf = re.sub(
+                r"(?:(?<=[.!?])|\s+)(?:Clinical\s+Trial\s+Registration|Trial\s+registration(?:\s+number)?|Trialregister|EUDRACT(?:\s+STUDY\s+NUMBER)?|Registration\s+number|ClinicalTrials\.gov\s+Identifier)\s*:?.*$",
+                "",
+                ab,
+                flags=re.I | re.S,
+            ).strip()
+            _rc_uf = [
+                (lb, s.strip())
+                for lb, s in _extract_rc_sentences(_ab_uf)
+                if len(s.strip()) >= 25
+                and not _is_baseline_only(s)
+                and not _is_methods_or_scale_def(s)
+                and not re.search(r"^(?:trial\s*regist|clinical\s+trial\s+regist|eudract|nct\d|clinicaltrials\.gov|isrctn)", s.strip(), re.I)
+            ]
+            _uf_concl = [s for lb, s in _rc_uf if any(k in lb for k in ("CONCLUS", "INTERPRET", "IMPLICATION"))]
+            if _uf_concl:
+                quote_parts = [_uf_concl[-1]]
+            elif _rc_uf:
+                quote_parts = [_rc_uf[-1][1]]
+            else:
+                quote_parts = [rc_valid[-1][1]] if rc_valid else [_split_sents(ab)[-1]]
 
         quote_spin = " ".join(p.strip() for p in quote_parts if p and p.strip())
 
